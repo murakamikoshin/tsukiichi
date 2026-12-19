@@ -1,0 +1,371 @@
+{
+ "light": {
+  "bg": "#ffffff",
+  "surface": "#f5f6f6",
+  "line": "#e2e3e4",
+  "border": "#8f9296",
+  "mute": "#676a6f",
+  "ink": "#1e2226",
+  "today": "#f56000",
+  "todayText": "#d44100",
+  "bad": "#db3527",
+  "greenWash": "#ecf1ee",
+  "greenText": "#4e7f66",
+  "navyWash": "#ecf0f6",
+  "navyText": "#5b75a9",
+  "wineWash": "#f8eced",
+  "wineText": "#b35a63",
+  "ochreWash": "#f5eee2",
+  "ochreText": "#9c6c00",
+  "slateWash": "#edf1f3",
+  "slateText": "#58798c",
+  "sumiWash": "#efeff0",
+  "sumiText": "#747579"
+ },
+ "dark": {
+  "bg": "#000000",
+  "surface": "#1a1d21",
+  "line": "#2b2f33",
+  "border": "#585c60",
+  "mute": "#888c90",
+  "ink": "#e0e1e2",
+  "today": "#ff6e17",
+  "todayText": "#ff6e17",
+  "bad": "#db3829",
+  "greenWash": "#002710",
+  "greenText": "#709883",
+  "navyWash": "#031b58",
+  "navyText": "#7990ba",
+  "wineWash": "#4b0004",
+  "wineText": "#c57a80",
+  "ochreWash": "#3f1300",
+  "ochreText": "#b78729",
+  "slateWash": "#002434",
+  "slateText": "#7993a2",
+  "sumiWash": "#212126",
+  "sumiText": "#8f8f92"
+ },
+ "cover": {
+  "green": "#246145",
+  "navy": "#375592",
+  "wine": "#9c2e40",
+  "ochre": "#7b4c00",
+  "slate": "#385a6d",
+  "sumi": "#56565b"
+ },
+ "coverNames": {
+  "green": "深緑",
+  "navy": "紺",
+  "wine": "えんじ",
+  "ochre": "黄土",
+  "slate": "灰青",
+  "sumi": "墨"
+ },
+ "stamp": "#ff8a1f",
+ "checks": [
+  {
+   "name": "light 文字/地",
+   "fg": "#1e2226",
+   "bg": "#ffffff",
+   "ratio": 16.01,
+   "min": 7,
+   "ok": true
+  },
+  {
+   "name": "light 控えの文字/地",
+   "fg": "#676a6f",
+   "bg": "#ffffff",
+   "ratio": 5.43,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "name": "light 控えの文字/面",
+   "fg": "#676a6f",
+   "bg": "#f5f6f6",
+   "ratio": 5.01,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "name": "light 入力欄の枠/地",
+   "fg": "#8f9296",
+   "bg": "#ffffff",
+   "ratio": 3.13,
+   "min": 3,
+   "ok": true
+  },
+  {
+   "name": "light 今日の文字/地",
+   "fg": "#d44100",
+   "bg": "#ffffff",
+   "ratio": 4.61,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "name": "light 削除の文字/地",
+   "fg": "#db3527",
+   "bg": "#ffffff",
+   "ratio": 4.61,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "name": "light 地/文字のボタン",
+   "fg": "#ffffff",
+   "bg": "#1e2226",
+   "ratio": 16.01,
+   "min": 7,
+   "ok": true
+  },
+  {
+   "name": "light green の文字/地",
+   "fg": "#4e7f66",
+   "bg": "#ffffff",
+   "ratio": 4.61,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "name": "light navy の文字/地",
+   "fg": "#5b75a9",
+   "bg": "#ffffff",
+   "ratio": 4.6,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "name": "light wine の文字/地",
+   "fg": "#b35a63",
+   "bg": "#ffffff",
+   "ratio": 4.61,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "name": "light ochre の文字/地",
+   "fg": "#9c6c00",
+   "bg": "#ffffff",
+   "ratio": 4.61,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "name": "light slate の文字/地",
+   "fg": "#58798c",
+   "bg": "#ffffff",
+   "ratio": 4.64,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "name": "light sumi の文字/地",
+   "fg": "#747579",
+   "bg": "#ffffff",
+   "ratio": 4.6,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "name": "dark 文字/地",
+   "fg": "#e0e1e2",
+   "bg": "#000000",
+   "ratio": 16.04,
+   "min": 7,
+   "ok": true
+  },
+  {
+   "name": "dark 控えの文字/地",
+   "fg": "#888c90",
+   "bg": "#000000",
+   "ratio": 6.2,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "name": "dark 控えの文字/面",
+   "fg": "#888c90",
+   "bg": "#1a1d21",
+   "ratio": 4.99,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "name": "dark 入力欄の枠/地",
+   "fg": "#585c60",
+   "bg": "#000000",
+   "ratio": 3.11,
+   "min": 3,
+   "ok": true
+  },
+  {
+   "name": "dark 今日の文字/地",
+   "fg": "#ff6e17",
+   "bg": "#000000",
+   "ratio": 7.49,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "name": "dark 削除の文字/地",
+   "fg": "#db3829",
+   "bg": "#000000",
+   "ratio": 4.61,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "name": "dark 地/文字のボタン",
+   "fg": "#000000",
+   "bg": "#e0e1e2",
+   "ratio": 16.04,
+   "min": 7,
+   "ok": true
+  },
+  {
+   "name": "dark green の文字/地",
+   "fg": "#709883",
+   "bg": "#000000",
+   "ratio": 6.51,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "name": "dark navy の文字/地",
+   "fg": "#7990ba",
+   "bg": "#000000",
+   "ratio": 6.51,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "name": "dark wine の文字/地",
+   "fg": "#c57a80",
+   "bg": "#000000",
+   "ratio": 6.47,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "name": "dark ochre の文字/地",
+   "fg": "#b78729",
+   "bg": "#000000",
+   "ratio": 6.51,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "name": "dark slate の文字/地",
+   "fg": "#7993a2",
+   "bg": "#000000",
+   "ratio": 6.51,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "name": "dark sumi の文字/地",
+   "fg": "#8f8f92",
+   "bg": "#000000",
+   "ratio": 6.51,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "name": "表紙 green 白文字",
+   "fg": "#ffffff",
+   "bg": "#246145",
+   "ratio": 7.31,
+   "min": 7,
+   "ok": true
+  },
+  {
+   "name": "表紙 green 上の白ボタンの文字",
+   "fg": "#246145",
+   "bg": "#ffffff",
+   "ratio": 7.31,
+   "min": 7,
+   "ok": true
+  },
+  {
+   "name": "表紙 navy 白文字",
+   "fg": "#ffffff",
+   "bg": "#375592",
+   "ratio": 7.3,
+   "min": 7,
+   "ok": true
+  },
+  {
+   "name": "表紙 navy 上の白ボタンの文字",
+   "fg": "#375592",
+   "bg": "#ffffff",
+   "ratio": 7.3,
+   "min": 7,
+   "ok": true
+  },
+  {
+   "name": "表紙 wine 白文字",
+   "fg": "#ffffff",
+   "bg": "#9c2e40",
+   "ratio": 7.3,
+   "min": 7,
+   "ok": true
+  },
+  {
+   "name": "表紙 wine 上の白ボタンの文字",
+   "fg": "#9c2e40",
+   "bg": "#ffffff",
+   "ratio": 7.3,
+   "min": 7,
+   "ok": true
+  },
+  {
+   "name": "表紙 ochre 白文字",
+   "fg": "#ffffff",
+   "bg": "#7b4c00",
+   "ratio": 7.3,
+   "min": 7,
+   "ok": true
+  },
+  {
+   "name": "表紙 ochre 上の白ボタンの文字",
+   "fg": "#7b4c00",
+   "bg": "#ffffff",
+   "ratio": 7.3,
+   "min": 7,
+   "ok": true
+  },
+  {
+   "name": "表紙 slate 白文字",
+   "fg": "#ffffff",
+   "bg": "#385a6d",
+   "ratio": 7.36,
+   "min": 7,
+   "ok": true
+  },
+  {
+   "name": "表紙 slate 上の白ボタンの文字",
+   "fg": "#385a6d",
+   "bg": "#ffffff",
+   "ratio": 7.36,
+   "min": 7,
+   "ok": true
+  },
+  {
+   "name": "表紙 sumi 白文字",
+   "fg": "#ffffff",
+   "bg": "#56565b",
+   "ratio": 7.3,
+   "min": 7,
+   "ok": true
+  },
+  {
+   "name": "表紙 sumi 上の白ボタンの文字",
+   "fg": "#56565b",
+   "bg": "#ffffff",
+   "ratio": 7.3,
+   "min": 7,
+   "ok": true
+  }
+ ]
+}

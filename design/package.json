@@ -1,0 +1,17 @@
+{
+  "name": "tsukiichi-design",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "tokens": "node tokens.mjs ../prototype/index.html",
+    "check": "impeccable detect ../prototype/index.html"
+  },
+  "devDependencies": {
+    "@adobe/leonardo-contrast-colors": "1.1.0",
+    "chroma-js": "3.3.0",
+    "dseg": "0.46.0",
+    "impeccable": "4.13.16",
+    "lucide-static": "1.94.0",
+    "open-props": "1.7.23"
+  }
+}
