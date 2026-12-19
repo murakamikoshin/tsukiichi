@@ -1,0 +1,49 @@
+name: Tsukiichi
+options:
+  bundleIdPrefix: com.koshin
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: ja
+targets:
+  Tsukiichi:
+    type: application
+    platform: iOS
+    sources:
+      - path: App/Tsukiichi
+        excludes:
+          - "Fonts/*.txt"
+    info:
+      path: App/Tsukiichi/Info.plist
+      properties:
+        UIAppFonts: [ZenMaruGothic-Regular.ttf, ZenMaruGothic-Medium.ttf, ZenMaruGothic-Bold.ttf, DotGothic16-Regular.ttf]
+        ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: 記念日の写真を撮るためにカメラを使います。
+        NSPhotoLibraryAddUsageDescription: タイムラプスの動画を写真に保存します。
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        CFBundleDisplayName: つきいちアルバム
+        CFBundleLocalizations: [ja]
+        CFBundleDevelopmentRegion: ja
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.photography
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.koshin.tsukiichi
+        DEVELOPMENT_TEAM: 49Q2CLPBWK
+        CODE_SIGN_STYLE: Automatic
+        PRODUCT_NAME: Tsukiichi
+        SWIFT_VERSION: "5.9"
+        # iPhone 専用。iPad 用のスクショと画面づくりを省くため
+        TARGETED_DEVICE_FAMILY: "1"
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+schemes:
+  Tsukiichi:
+    build:
+      targets:
+        Tsukiichi: all
