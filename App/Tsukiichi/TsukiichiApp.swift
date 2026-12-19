@@ -15,7 +15,7 @@ struct TsukiichiApp: App {
                 .environmentObject(shop)
                 .tint(Theme.acc)
                 .onAppear {
-                    notifications.onOpen = { id in store.openAlbumID = id }
+                    notifications.onOpen = { id in Task { @MainActor in store.openAlbumID = id } }
                     UNUserNotificationCenter.current().delegate = notifications
                 }
                 .onChange(of: phase) { _, new in

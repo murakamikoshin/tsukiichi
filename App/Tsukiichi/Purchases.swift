@@ -17,7 +17,7 @@ final class Purchases: ObservableObject {
 
     init() {
         updates = Task { [weak self] in
-            for await result in Transaction.updates {
+            for await result in StoreKit.Transaction.updates {
                 if case .verified(let t) = result {
                     await t.finish()
                     await self?.refresh()
@@ -38,7 +38,7 @@ final class Purchases: ObservableObject {
 
     func refresh() async {
         var pro = false
-        for await result in Transaction.currentEntitlements {
+        for await result in StoreKit.Transaction.currentEntitlements {
             if case .verified(let t) = result, t.productID == Self.productID, t.revocationDate == nil {
                 pro = true
             }
