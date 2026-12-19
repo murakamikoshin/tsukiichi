@@ -7,6 +7,7 @@ struct ShotTarget: Identifiable, Hashable {
     var id: String { "\(albumID)_\(k)" }
 }
 
+/// 一覧。表紙が並ぶ
 struct HomeView: View {
     @EnvironmentObject private var store: Store
     @EnvironmentObject private var shop: Purchases
@@ -23,38 +24,47 @@ struct HomeView: View {
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    header
-                    ForEach(dueList) { item in
-                        TodayCard(title: "今日は\(item.album.name)の\(item.album.slotLabel(item.slot.k))", today: today) {
-                            capture.camera = ShotTarget(albumID: item.album.id, k: item.slot.k)
-                        } onPick: {
-                            capture.picker = ShotTarget(albumID: item.album.id, k: item.slot.k)
-                        }
+                LazyVStack(spacing: 16) {
+                    ForEach(sorted) { al in
+                        CoverTile(album: al, today: today, capture: capture)
                     }
-                    if store.albums.isEmpty {
-                        emptyState
-                    } else {
-                        VStack(spacing: 12) {
-                            ForEach(store.albums) { al in
-                                NavigationLink(value: al.id) { AlbumCard(album: al, today: today) }
-                                    .buttonStyle(PressScale())
-                            }
-                        }
-                    }
-                    Button {
-                        if !shop.isPro && store.albums.count >= Store.freeAlbums { showPro = true } else { showNew = true }
-                    } label: { Label("新しいアルバムを作る", systemImage: "plus") }
-                        .buttonStyle(AppButton(kind: .dark))
-                    Text("写真はこのiPhoneの中だけに保存されます。どこにも送信されません。")
-                        .style(.caption5).foregroundStyle(Theme.mute)
                 }
                 .padding(.horizontal, 16)
-                .padding(.top, 16)
-                .padding(.bottom, 48)
+                .padding(.top, 8)
+                if !store.albums.isEmpty {
+                    Text("写真はこのiPhoneの中だけに保存されます。どこにも送信されません。")
+                        .font(.caption)
+                        .foregroundStyle(Theme.mute)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 16)
+                        .padding(.top, 24)
+                        .padding(.bottom, 32)
+                }
             }
-            .background(Theme.bg.ignoresSafeArea())
-            .toolbar(.hidden, for: .navigationBar)
+            .overlay {
+                if store.albums.isEmpty {
+                    ContentUnavailableView {
+                        Label("アルバムがまだありません", systemImage: "photo.on.rectangle.angled")
+                    } description: {
+                        Text("誕生日や記念日を登録すると、その日ごとに1枚ずつ撮りためていけます。")
+                    } actions: {
+                        Button("アルバムを作る") { add() }
+                            .buttonStyle(AppButton(kind: .fill, wide: false))
+                    }
+                }
+            }
+            .background(Theme.bg)
+            .navigationTitle("つきいちアルバム")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { showSettings = true } label: { Image(systemName: "gearshape") }
+                        .accessibilityLabel("設定")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { add() } label: { Image(systemName: "plus") }
+                        .accessibilityLabel("新しいアルバム")
+                }
+            }
             .navigationDestination(for: String.self) { id in
                 AlbumView(albumID: id, capture: capture)
             }
@@ -76,108 +86,80 @@ struct HomeView: View {
         }
     }
 
-    private var dueList: [DueItem] {
-        store.albums.compactMap { al in al.dueSlot(today: today).map { DueItem(album: al, slot: $0) } }
+    /// 今日が撮る日のアルバムを上に
+    private var sorted: [Album] {
+        let due = store.albums.filter { $0.dueSlot(today: today) != nil }
+        let rest = store.albums.filter { $0.dueSlot(today: today) == nil }
+        return due + rest
     }
 
-    private var header: some View {
-        HStack(spacing: 12) {
-            Text("つきいちアルバム").style(.heading6).foregroundStyle(Theme.ink)
-            Spacer()
-            if shop.isPro { Tag(text: "Pro", kind: .pro) }
-            Button { showSettings = true } label: { Label("設定", systemImage: "gearshape") }
-                .buttonStyle(AppButton(small: true, wide: false))
-        }
-    }
-
-    private var emptyState: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "photo.on.rectangle.angled").font(.system(size: 40, weight: .light)).foregroundStyle(Theme.mute)
-            Text("アルバムがまだありません").style(.title3).foregroundStyle(Theme.ink)
-            Text("誕生日や記念日を登録すると、その日ごとに1枚ずつ撮りためていけます。")
-                .style(.body6).foregroundStyle(Theme.mute).multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 32)
-        .padding(.horizontal, 16)
-        .background(Theme.surf, in: RoundedRectangle(cornerRadius: 16))
+    private func add() {
+        if !shop.isPro && store.albums.count >= Store.freeAlbums { showPro = true } else { showNew = true }
     }
 }
 
-struct DueItem: Identifiable {
-    let album: Album
-    let slot: Slot
-    var id: String { album.id }
-}
-
-/// 押すと少し縮むだけのボタン(カード用)
-struct PressScale: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(Theme.easeFast, value: configuration.isPressed)
-    }
-}
-
-/// 「今日撮る」の黒いカード
-struct TodayCard: View {
-    let title: String
-    let today: Date
-    let onShoot: () -> Void
-    let onPick: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(Cal.stamp(today)).dot(14).foregroundStyle(Theme.stamp)
-            Text(title).style(.heading5).foregroundStyle(Theme.bg)
-            HStack(spacing: 8) {
-                Button(action: onShoot) { Label("カメラで撮る", systemImage: "camera") }
-                    .buttonStyle(AppButton(kind: .primary))
-                Button(action: onPick) { Label("写真から選ぶ", systemImage: "photo") }
-                    .buttonStyle(AppButton())
-            }
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.ink, in: RoundedRectangle(cornerRadius: 16))
-    }
-}
-
-/// 一覧の1行
-struct AlbumCard: View {
+/// 一覧の1冊。表紙の色の面に、名前と、いちばん新しい1枚
+struct CoverTile: View {
     @EnvironmentObject private var store: Store
     let album: Album
     let today: Date
+    @ObservedObject var capture: CaptureFlow
 
     var body: some View {
+        let cover = Palette.cover(album.coverID)
         let due = album.dueSlot(today: today)
         let next = album.nextSlot(today: today)
         let missed = album.pastSlots(today: today).filter { !$0.isToday && album.shots[$0.k] == nil }.count
-        HStack(spacing: 16) {
-            Group {
-                if let k = album.shotKeys.last, let img = store.image(album.id, k) {
-                    PrintView(image: img, date: album.slotDate(k), radius: 8)
-                } else {
-                    EmptyPrint(text: "まだ0枚", radius: 8)
+        let status = due.map { "今日は\(album.slotLabel($0.k))の日" }
+            ?? "あと\(Cal.days(from: today, to: next.date))日で\(album.slotLabel(next.k))"
+
+        VStack(spacing: 16) {
+            NavigationLink(value: album.id) {
+                HStack(alignment: .top, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(album.name).font(.title3.bold()).multilineTextAlignment(.leading)
+                        Text("\(album.iv.name)、\(album.shots.count)枚").font(.subheadline).opacity(0.82)
+                        if missed > 0 {
+                            Text("撮りそびれ \(missed)枚").font(.subheadline).opacity(0.82)
+                        }
+                        Spacer(minLength: 16)
+                        Text(status).font(.body.weight(.semibold)).multilineTextAlignment(.leading)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    thumb
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressFade())
+            if let due {
+                DueButtons(cover: cover.color) {
+                    capture.camera = ShotTarget(albumID: album.id, k: due.k)
+                } onPick: {
+                    capture.picker = ShotTarget(albumID: album.id, k: due.k)
                 }
             }
-            .frame(width: 104, height: 104)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(album.name).style(.title2).foregroundStyle(Theme.ink).lineLimit(2)
-                Text(due != nil ? "今日が\(album.slotLabel(due!.k))" : "次は\(album.slotLabel(next.k))、あと\(Cal.days(from: today, to: next.date))日")
-                    .style(.body6).foregroundStyle(Theme.mute)
-                HStack(spacing: 4) {
-                    Tag(text: album.iv.name)
-                    Tag(text: "\(album.shots.count)枚")
-                    if due != nil { Tag(text: "今日撮る", kind: .hot) }
-                    if missed > 0 { Tag(text: "撮りそびれ \(missed)") }
-                }
-            }
-            Spacer(minLength: 0)
         }
-        .padding(8)
-        .background(Theme.surf, in: RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(due != nil ? Theme.acc : Color.clear, lineWidth: 1))
+        .padding(16)
+        .foregroundStyle(.white)
+        .background(cover.color, in: RoundedRectangle(cornerRadius: 5))
+        .shadow(color: .black.opacity(0.14), radius: 3, y: 1)
         .id(store.photoRev)
+    }
+
+    /// 白いふちのついたプリント
+    @ViewBuilder private var thumb: some View {
+        if let k = album.shotKeys.last, let img = store.image(album.id, k) {
+            PrintView(image: img, date: album.slotDate(k), radius: 0)
+                .padding(4)
+                .background(.white, in: RoundedRectangle(cornerRadius: 2))
+                .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
+                .frame(width: 112, height: 112)
+        } else {
+            RoundedRectangle(cornerRadius: 2)
+                .strokeBorder(.white.opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                .background(.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 2))
+                .frame(width: 112, height: 112)
+                .accessibilityHidden(true)
+        }
     }
 }

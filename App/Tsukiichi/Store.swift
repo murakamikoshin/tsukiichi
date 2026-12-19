@@ -10,6 +10,8 @@ final class Store: ObservableObject {
     @Published private(set) var photoRev = 0
     /// 通知から開いたときに表示するアルバム
     @Published var openAlbumID: String?
+    /// いま保存したばかりの写真("アルバムID_枠")。現像の動きを1回だけ見せるために使う
+    @Published private(set) var freshKey: String?
     /// 通知を出す時刻(時)
     var notifyHour: Int {
         get { UserDefaults.standard.object(forKey: "notifyHour") as? Int ?? 9 }
@@ -57,18 +59,20 @@ final class Store: ObservableObject {
     func album(_ id: String) -> Album? { albums.first(where: { $0.id == id }) }
 
     @discardableResult
-    func addAlbum(name: String, kind: Kind, iv: Interval, start: Date) -> Album {
+    func addAlbum(name: String, kind: Kind, iv: Interval, start: Date, cover: String) -> Album {
         let c = Cal.cal.dateComponents([.year, .month, .day], from: start)
-        let al = Album(id: UUID().uuidString, name: name, kind: kind, iv: iv,
+        var al = Album(id: UUID().uuidString, name: name, kind: kind, iv: iv,
                        year: c.year ?? 2000, month: c.month ?? 1, day: c.day ?? 1, created: Date())
+        al.cover = cover
         albums.insert(al, at: 0)
         save()
         return al
     }
 
-    func rename(_ id: String, to name: String) {
+    func update(_ id: String, name: String, cover: String) {
         guard let i = albums.firstIndex(where: { $0.id == id }) else { return }
         albums[i].name = name
+        albums[i].cover = cover
         save()
     }
 
@@ -114,6 +118,11 @@ final class Store: ObservableObject {
         cache.removeObject(forKey: "\(aid)_\(k)" as NSString)
         if albums[i].shots[k] == nil { albums[i].shots[k] = "" }
         photoRev += 1
+        let key = "\(aid)_\(k)"
+        freshKey = key
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak self] in
+            if self?.freshKey == key { self?.freshKey = nil }
+        }
         save()
         return true
     }

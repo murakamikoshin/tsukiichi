@@ -72,15 +72,28 @@ const css = [
 writeFileSync('palette.css', css + '\n');
 writeFileSync('palette.json', JSON.stringify({ light, dark, cover, coverNames: COVER_NAMES, stamp, checks: need }, null, 1));
 const hx = (h) => '0x' + h.slice(1).toUpperCase();
-writeFileSync('Palette.swift', `// palette.mjs が書き出す。手で直さない(色を変えるときは design/palette.mjs の KEYS を直して node palette.mjs)
+const swiftRoles = ['bg', 'surface', 'line', 'border', 'mute', 'ink', 'today', 'todayText', 'bad'];
+writeFileSync('Palette.swift', `// design/palette.mjs が書き出す。手で直さない(色を変えるときは KEYS を直して node palette.mjs、できたものを App/Tsukiichi/ に置く)
 import SwiftUI
+import UIKit
 
 enum Palette {
-${roles.map((r) => `    static let ${r} = Theme.dyn(${hx(light[r])}, ${hx(dark[r])})`).join('\n')}
+${swiftRoles.map((r) => `    static let ${r} = Theme.dyn(${hx(light[r])}, ${hx(dark[r])})`).join('\n')}
+    /// 写真の上の日付。オレンジは日付にだけ使う
     static let stamp = Color(UIColor(hex: ${hx(stamp)}))
-    static let covers: [(id: String, name: String, color: Color)] = [
-${Object.entries(cover).map(([k, v]) => `        ("${k}", "${COVER_NAMES[k]}", Color(UIColor(hex: ${hx(v)}))),`).join('\n')}
+
+    /// 表紙の色。白文字が 7:1 以上で読める濃さにそろえてある
+    struct Cover: Identifiable {
+        let id: String
+        let name: String
+        let color: Color
+        /// 写真のない枠の地の色
+        let wash: Color
+    }
+    static let covers: [Cover] = [
+${Object.entries(cover).map(([k, v]) => `        Cover(id: "${k}", name: "${COVER_NAMES[k]}", color: Color(UIColor(hex: ${hx(v)})), wash: Theme.dyn(${hx(light[k + 'Wash'])}, ${hx(dark[k + 'Wash'])})),`).join('\n')}
     ]
+    static func cover(_ id: String) -> Cover { covers.first(where: { $0.id == id }) ?? covers[0] }
 }
 `);
 console.log(css);

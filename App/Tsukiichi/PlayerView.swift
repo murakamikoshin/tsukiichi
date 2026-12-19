@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// タイムラプス。たまった写真を順番に切り替えて見せる。動画にして保存もできる
+/// タイムラプス。たまった写真を順番に切り替えて見せる。動画にして保存もできる。写真に集中できるよう、暗い画面
 struct PlayerView: View {
     @EnvironmentObject private var store: Store
     @EnvironmentObject private var shop: Purchases
@@ -22,53 +22,49 @@ struct PlayerView: View {
     private var keys: [Int] { album.shotKeys }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(album.name).style(.heading6).foregroundStyle(Theme.ink)
-                    if let first = keys.first, let last = keys.last {
-                        Text("\(keys.count)枚。\(album.slotLabel(first))から\(album.slotLabel(last))まで")
-                            .style(.body6).foregroundStyle(Theme.mute)
-                    }
-                }
-                Spacer()
-                Button("閉じる") { dismiss() }.buttonStyle(AppButton(small: true, wide: false))
-            }
-            VStack(spacing: 12) {
+        VStack(spacing: 16) {
+            DarkHeader(title: album.name, sub: summary) { dismiss() }
+            VStack(spacing: 0) {
                 stage
                 HStack(spacing: 2) {
                     ForEach(Array(keys.enumerated()), id: \.offset) { i, _ in
-                        Capsule().fill(i <= index ? Theme.acc : Theme.line).frame(height: 4)
+                        Rectangle().fill(i <= index ? Theme.stamp : Theme.line).frame(height: 3)
                     }
                 }
             }
-            VStack(alignment: .leading, spacing: 4) {
-                Text("速さ").style(.body4).foregroundStyle(Theme.mute)
-                HStack(spacing: 8) {
-                    speedChip("ゆっくり", 1.3)
-                    speedChip("ふつう", 0.75)
-                    speedChip("はやい", 0.38)
-                }
-            }
-            HStack(spacing: 8) {
+            HStack(spacing: 16) {
                 Button { playing.toggle() } label: {
-                    Label(playing ? "止める" : "再生する", systemImage: playing ? "pause" : "play")
+                    Image(systemName: playing ? "pause.fill" : "play.fill")
+                        .font(.title3)
+                        .foregroundStyle(Theme.bg)
+                        .frame(width: 56, height: 56)
+                        .background(Theme.ink, in: Circle())
                 }
-                .buttonStyle(AppButton())
+                .buttonStyle(PressFade())
+                .accessibilityLabel(playing ? "止める" : "再生する")
+                Picker("速さ", selection: $speed) {
+                    Text("ゆっくり").tag(1.3)
+                    Text("ふつう").tag(0.75)
+                    Text("はやい").tag(0.38)
+                }
+                .pickerStyle(.segmented)
+            }
+            .padding(.horizontal, 16)
+            VStack(alignment: .leading, spacing: 8) {
                 Button { export() } label: { Label("動画で保存", systemImage: "film") }
-                    .buttonStyle(AppButton(kind: .dark))
+                    .buttonStyle(AppButton())
                     .disabled(exporting)
-            }
-            if !shop.isPro {
-                HStack(spacing: 8) {
-                    Text("無料プランの動画には、左下にアプリ名が入ります。").style(.caption5).foregroundStyle(Theme.mute)
-                    Button("Proを見る") { showPro = true }.style(.caption3).foregroundStyle(Theme.ink)
+                if !shop.isPro {
+                    HStack(spacing: 8) {
+                        Text("無料プランの動画には、左下にアプリ名が入ります。").font(.caption).foregroundStyle(Theme.mute)
+                        Button("Proを見る") { showPro = true }.font(.caption.bold())
+                    }
                 }
             }
+            .padding(.horizontal, 16)
             Spacer(minLength: 0)
         }
-        .padding(16)
-        .background(Theme.bg.ignoresSafeArea())
+        .background(Color.black.ignoresSafeArea())
         .overlay { if exporting { exportOverlay } }
         .task(id: "\(playing)-\(speed)-\(exporting)") {
             guard playing, !exporting, keys.count > 1 else { return }
@@ -76,12 +72,18 @@ struct PlayerView: View {
                 let wait = index == keys.count - 1 ? speed * 2.2 : speed
                 try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
                 if Task.isCancelled { break }
-                withAnimation(reduceMotion ? nil : Theme.easeFast) { index = (index + 1) % keys.count }
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) { index = (index + 1) % keys.count }
             }
         }
         .sheet(item: $shareURL) { item in ShareSheet(url: item.url) }
         .sheet(isPresented: $showPro) { ProSheet(reason: "ロゴなしの動画はProで保存できます") }
         .toast($toast)
+        .preferredColorScheme(.dark)
+    }
+
+    private var summary: String {
+        guard let first = keys.first, let last = keys.last else { return "" }
+        return "\(album.slotLabel(first))から\(album.slotLabel(last))まで、\(keys.count)枚"
     }
 
     private var stage: some View {
@@ -94,45 +96,35 @@ struct PlayerView: View {
         }
         .aspectRatio(1, contentMode: .fit)
         .overlay(alignment: .topLeading) {
-            Text(album.slotLabel(k)).style(.heading5).foregroundStyle(.white)
-                .shadow(color: .black.opacity(0.7), radius: 4).padding(.leading, 16).padding(.top, 12)
+            Text(album.slotLabel(k)).font(.title2.bold()).foregroundStyle(.white)
+                .shadow(color: .black.opacity(0.7), radius: 4).padding(16)
         }
         .overlay(alignment: .bottomLeading) {
             if let memo = album.shots[k], !memo.isEmpty {
-                Text(memo).style(.body4).foregroundStyle(.white)
-                    .shadow(color: .black.opacity(0.8), radius: 4).padding(.leading, 16).padding(.bottom, 12).padding(.trailing, 120)
+                Text(memo).font(.subheadline.weight(.medium)).foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.8), radius: 4)
+                    .padding(.leading, 16).padding(.bottom, 16).padding(.trailing, 140)
             }
         }
         .overlay(alignment: .bottomTrailing) {
-            Text(Cal.stamp(album.slotDate(k))).dot(16).foregroundStyle(Theme.stamp)
-                .shadow(color: .black.opacity(0.7), radius: 2).padding(.trailing, 16).padding(.bottom, 12)
+            Text(Cal.stamp(album.slotDate(k))).stampFont(22).foregroundStyle(Theme.stamp)
+                .shadow(color: .black.opacity(0.65), radius: 1).padding(16)
+                .accessibilityHidden(true)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-    }
-
-    private func speedChip(_ name: String, _ value: Double) -> some View {
-        let on = speed == value
-        return Button { speed = value } label: {
-            Text(name).style(.buttonSm).foregroundStyle(on ? Theme.bg : Theme.ink)
-                .padding(.vertical, 8).padding(.horizontal, 16)
-                .background(on ? Theme.ink : Color.clear, in: Capsule())
-                .overlay(Capsule().strokeBorder(on ? Color.clear : Theme.line, lineWidth: 1))
-        }
-        .buttonStyle(PressScale())
-        .accessibilityAddTraits(on ? .isSelected : [])
+        .clipped()
     }
 
     private var exportOverlay: some View {
         ZStack {
             Color.black.opacity(0.7).ignoresSafeArea()
             VStack(alignment: .leading, spacing: 12) {
-                Text("動画を作っています").style(.title3).foregroundStyle(Theme.ink)
-                ProgressView(value: progress).tint(Theme.acc)
-                Text("この画面のまま少し待ってください。").style(.caption5).foregroundStyle(Theme.mute)
+                Text("動画を作っています").font(.headline)
+                ProgressView(value: progress).tint(Theme.ink)
+                Text("この画面のまま少し待ってください。").font(.subheadline).foregroundStyle(Theme.mute)
             }
             .padding(24)
             .frame(maxWidth: 320)
-            .background(Theme.raise, in: RoundedRectangle(cornerRadius: 16))
+            .background(Theme.surf, in: RoundedRectangle(cornerRadius: 16))
             .padding(16)
         }
     }
@@ -157,6 +149,35 @@ struct PlayerView: View {
                 toast = "動画を作れませんでした。iPhoneの空き容量を確認して、もう一度試してください。"
             }
         }
+    }
+}
+
+/// 暗い画面の上の行: 左に閉じる、まんなかに題
+struct DarkHeader: View {
+    let title: String
+    var sub: String?
+    var onClose: (() -> Void)?
+
+    var body: some View {
+        ZStack {
+            VStack(spacing: 2) {
+                Text(title).font(.headline)
+                if let sub, !sub.isEmpty { Text(sub).font(.subheadline).foregroundStyle(Theme.mute) }
+            }
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 52)
+            if let onClose {
+                HStack {
+                    Button(action: onClose) {
+                        Image(systemName: "xmark").font(.body.weight(.semibold)).frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("閉じる")
+                    Spacer()
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 52)
+        .padding(.horizontal, 4)
     }
 }
 
@@ -185,15 +206,8 @@ struct CompareView: View {
     @State private var split: CGFloat = 0.5
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(album.name).style(.heading6).foregroundStyle(Theme.ink)
-                    Text("まんなかの線を左右に動かします。").style(.body6).foregroundStyle(Theme.mute)
-                }
-                Spacer()
-                Button("閉じる") { dismiss() }.buttonStyle(AppButton(small: true, wide: false))
-            }
+        VStack(spacing: 16) {
+            DarkHeader(title: album.name, sub: "まんなかの線を左右に動かします") { dismiss() }
             GeometryReader { geo in
                 let s = geo.size.width
                 ZStack(alignment: .topLeading) {
@@ -209,14 +223,14 @@ struct CompareView: View {
                     Circle().fill(.white).frame(width: 32, height: 32)
                         .shadow(color: .black.opacity(0.5), radius: 3)
                         .offset(x: s * split - 16, y: s / 2 - 16)
-                    Text(album.slotLabel(left)).style(.body4).foregroundStyle(.white)
-                        .shadow(color: .black.opacity(0.8), radius: 4).padding(.leading, 16).padding(.top, 12)
-                    Text(album.slotLabel(right)).style(.body4).foregroundStyle(.white)
+                    Text(album.slotLabel(left)).font(.subheadline.bold()).foregroundStyle(.white)
+                        .shadow(color: .black.opacity(0.8), radius: 4).padding(16)
+                    Text(album.slotLabel(right)).font(.subheadline.bold()).foregroundStyle(.white)
                         .shadow(color: .black.opacity(0.8), radius: 4)
-                        .frame(width: s - 16, alignment: .trailing).padding(.top, 12)
+                        .frame(width: s - 16, alignment: .trailing).padding(.top, 16)
                 }
                 .frame(width: s, height: s)
-                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .clipped()
                 .contentShape(Rectangle())
                 .gesture(DragGesture(minimumDistance: 0).onChanged { v in split = min(1, max(0, v.location.x / s)) })
                 .accessibilityElement()
@@ -226,40 +240,35 @@ struct CompareView: View {
                 }
             }
             .aspectRatio(1, contentMode: .fit)
-            HStack(spacing: 8) {
-                picker("左", $left)
-                picker("右", $right)
+            VStack(spacing: 0) {
+                row("左", $left)
+                Rectangle().fill(Theme.line).frame(height: 1).padding(.leading, 16)
+                row("右", $right)
             }
+            .background(Theme.surf, in: RoundedRectangle(cornerRadius: 10))
+            .padding(.horizontal, 16)
             Spacer(minLength: 0)
         }
-        .padding(16)
-        .background(Theme.bg.ignoresSafeArea())
+        .background(Color.black.ignoresSafeArea())
         .onAppear {
             left = album.shotKeys.first ?? 0
             right = album.shotKeys.last ?? 0
         }
+        .preferredColorScheme(.dark)
     }
 
-    private func picker(_ title: String, _ value: Binding<Int>) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title).style(.body4).foregroundStyle(Theme.mute)
-            Menu {
-                ForEach(album.shotKeys, id: \.self) { k in
-                    Button(album.slotLabel(k)) { value.wrappedValue = k }
-                }
-            } label: {
-                HStack {
-                    Text(album.slotLabel(value.wrappedValue)).style(.body3).foregroundStyle(Theme.ink)
-                    Spacer()
-                    Image(systemName: "chevron.down").font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.mute)
-                }
-                .padding(.vertical, 8)
-                .padding(.horizontal, 12)
-                .frame(minHeight: 44)
-                .background(Theme.raise, in: RoundedRectangle(cornerRadius: 8))
-                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.line, lineWidth: 1))
+    private func row(_ title: String, _ value: Binding<Int>) -> some View {
+        HStack {
+            Text(title)
+            Spacer()
+            Picker(title, selection: value) {
+                ForEach(album.shotKeys, id: \.self) { k in Text(album.slotLabel(k)).tag(k) }
             }
+            .pickerStyle(.menu)
+            .labelsHidden()
         }
-        .frame(maxWidth: .infinity)
+        .padding(.leading, 16)
+        .padding(.trailing, 4)
+        .frame(minHeight: 48)
     }
 }

@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// アルバムの中。上は表紙の色の帯、その下に写真が端から端まで並ぶ
 struct AlbumView: View {
     @EnvironmentObject private var store: Store
     @Environment(\.dismiss) private var dismiss
@@ -14,7 +15,7 @@ struct AlbumView: View {
     @State private var showPlayer = false
     @State private var showCompare = false
 
-    private let columns = [GridItem(.adaptive(minimum: 150), spacing: 12, alignment: .top)]
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 2), count: 3)
 
     var body: some View {
         Group {
@@ -24,73 +25,61 @@ struct AlbumView: View {
                 Color.clear.onAppear { dismiss() }
             }
         }
-        .background(Theme.bg.ignoresSafeArea())
-        .toolbar(.hidden, for: .navigationBar)
+        .navigationBarTitleDisplayMode(.inline)
         .onChange(of: phase) { _, new in if new == .active { today = Cal.today() } }
     }
 
     private func content(_ al: Album) -> some View {
+        let cover = Palette.cover(al.coverID)
         let past = al.pastSlots(today: today)
         let next = al.nextSlot(today: today)
         let due = al.dueSlot(today: today)
         let count = al.shots.count
         return ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                HStack {
-                    Button { dismiss() } label: { Label("一覧", systemImage: "chevron.left") }
-                        .buttonStyle(AppButton(small: true, wide: false))
-                    Spacer()
-                    Button { showEdit = true } label: { Label("編集", systemImage: "pencil") }
-                        .buttonStyle(AppButton(small: true, wide: false))
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(al.name).style(.heading4).foregroundStyle(Theme.ink)
-                    Text("\(al.kind.name)、\(al.iv.name)、\(Cal.slash(al.startDate))から。\(count)枚")
-                        .style(.body6).foregroundStyle(Theme.mute)
-                }
-                if let due {
-                    TodayCard(title: "\(al.slotLabel(due.k))の1枚を撮る", today: today) {
-                        capture.camera = ShotTarget(albumID: al.id, k: due.k)
-                    } onPick: {
-                        capture.picker = ShotTarget(albumID: al.id, k: due.k)
-                    }
-                } else {
-                    HStack(spacing: 12) {
-                        Text("\(Cal.days(from: today, to: next.date))").dot(30).foregroundStyle(Theme.acc)
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text("日後が\(al.slotLabel(next.k))").style(.title3).foregroundStyle(Theme.ink)
-                            Text("\(Cal.slash(next.date))に撮ります").style(.body6).foregroundStyle(Theme.mute)
-                        }
-                    }
-                }
-                VStack(alignment: .leading, spacing: 12) {
+            VStack(spacing: 0) {
+                band(al, cover: cover, due: due, next: next)
+                VStack(alignment: .leading, spacing: 0) {
                     HStack(spacing: 8) {
                         Button { showPlayer = true } label: { Label("タイムラプス", systemImage: "play") }
-                            .buttonStyle(AppButton(kind: .dark))
                         Button { showCompare = true } label: { Label("見くらべ", systemImage: "rectangle.split.2x1") }
-                            .buttonStyle(AppButton())
                     }
+                    .buttonStyle(AppButton())
                     .disabled(count < 2)
+                    .padding(16)
                     if count < 2 {
-                        Text("2枚たまると、タイムラプスと見くらべが使えます。").style(.body6).foregroundStyle(Theme.mute)
+                        Text("2枚たまると、タイムラプスと見くらべが使えます。")
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.mute)
+                            .padding(.horizontal, 16)
+                            .padding(.bottom, 16)
                     }
+                    LazyVGrid(columns: columns, spacing: 2) {
+                        waiting(al, next: next, wash: cover.wash)
+                        ForEach(past.reversed()) { s in
+                            Button { slot = s } label: { cell(al, s, wash: cover.wash) }
+                                .buttonStyle(PressFade())
+                        }
+                    }
+                    .id(store.photoRev)
                 }
-                LazyVGrid(columns: columns, alignment: .leading, spacing: 24) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        EmptyPrint(text: "あと\(Cal.days(from: today, to: next.date))日").opacity(0.6)
-                        Text(al.slotLabel(next.k)).style(.buttonMd).foregroundStyle(Theme.ink).padding(.top, 4)
-                        Text(Cal.slash(next.date)).dot(12).foregroundStyle(Theme.mute)
-                    }
-                    ForEach(past.reversed()) { s in
-                        Button { slot = s } label: { tile(al, s) }
-                            .buttonStyle(PressScale())
-                    }
-                }
-                .id(store.photoRev)
+                .frame(maxWidth: .infinity, minHeight: 600, alignment: .top)
+                .padding(.bottom, 48)
+                .background(Theme.bg)
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 16)
-            .padding(.bottom, 48)
+        }
+        // 上に引っぱったときと、バーの下に、表紙の色が見えるようにする
+        .background {
+            VStack(spacing: 0) {
+                cover.color
+                Theme.bg
+            }
+            .ignoresSafeArea()
+        }
+        .coverBar(cover.color)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("編集") { showEdit = true }
+            }
         }
         .sheet(item: $slot) { s in
             SlotSheet(albumID: al.id, slot: s, capture: capture)
@@ -100,23 +89,89 @@ struct AlbumView: View {
         .fullScreenCover(isPresented: $showCompare) { CompareView(album: al) }
     }
 
-    private func tile(_ al: Album, _ s: Slot) -> some View {
+    private func band(_ al: Album, cover: Palette.Cover, due: Slot?, next: Slot) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            if al.shots[s.k] != nil, let img = store.image(al.id, s.k) {
-                PrintView(image: img, date: s.date)
+            Text(al.name).font(.largeTitle.bold())
+            Text("\(al.kind.name)、\(al.iv.name)、\(Cal.slash(al.startDate))から")
+                .font(.subheadline)
+                .opacity(0.82)
+            if let due {
+                Text("今日は\(al.slotLabel(due.k))の日")
+                    .font(.headline)
+                    .padding(.top, 20)
+                    .padding(.bottom, 8)
+                DueButtons(cover: cover.color) {
+                    capture.camera = ShotTarget(albumID: al.id, k: due.k)
+                } onPick: {
+                    capture.picker = ShotTarget(albumID: al.id, k: due.k)
+                }
             } else {
-                EmptyPrint(text: s.isToday ? "今日撮る" : "あとから追加", today: s.isToday)
-            }
-            Text(al.slotLabel(s.k)).style(.buttonMd).foregroundStyle(Theme.ink).padding(.top, 4)
-            Text(Cal.slash(s.date)).dot(12).foregroundStyle(Theme.mute)
-            if let memo = al.shots[s.k], !memo.isEmpty {
-                Text(memo).style(.caption5).foregroundStyle(Theme.mute).multilineTextAlignment(.leading)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text("あと\(Cal.days(from: today, to: next.date))日で\(al.slotLabel(next.k))").font(.headline)
+                    Text(Cal.slash(next.date)).font(.subheadline).opacity(0.82)
+                }
+                .padding(.top, 20)
             }
         }
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16)
+        .padding(.top, 4)
+        .padding(.bottom, 24)
+        .background(cover.color)
+    }
+
+    /// 次に来る枠(まだ撮れない)
+    private func waiting(_ al: Album, next: Slot, wash: Color) -> some View {
+        wash
+            .aspectRatio(1, contentMode: .fit)
+            .overlay {
+                Text("あと\(Cal.days(from: today, to: next.date))日").font(.subheadline).foregroundStyle(Theme.mute)
+            }
+            .overlay(alignment: .topLeading) { label(al.slotLabel(next.k), onPhoto: false) }
+            .accessibilityElement(children: .combine)
+    }
+
+    private func cell(_ al: Album, _ s: Slot, wash: Color) -> some View {
+        let name = al.slotLabel(s.k)
+        let has = al.shots[s.k] != nil
+        return Group {
+            if has, let img = store.image(al.id, s.k) {
+                PrintView(image: img, date: s.date, radius: 0)
+                    .modifier(Develop(active: store.freshKey == "\(al.id)_\(s.k)"))
+                    .overlay(alignment: .topLeading) { label(name, onPhoto: true) }
+            } else {
+                wash
+                    .aspectRatio(1, contentMode: .fit)
+                    .overlay {
+                        if s.isToday {
+                            Text("今日").font(.subheadline.bold()).foregroundStyle(Theme.todayText)
+                        } else {
+                            Image(systemName: "plus").foregroundStyle(Theme.mute)
+                        }
+                    }
+                    .overlay {
+                        if s.isToday { Rectangle().strokeBorder(Theme.today, lineWidth: 2) }
+                    }
+                    .overlay(alignment: .topLeading) { label(name, onPhoto: false) }
+            }
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(name)、\(Cal.slash(s.date))\(has ? "" : "、写真なし")")
+    }
+
+    private func label(_ text: String, onPhoto: Bool) -> some View {
+        Text(text)
+            .font(.caption.bold())
+            .foregroundStyle(onPhoto ? Color.white : Theme.ink)
+            .shadow(color: .black.opacity(onPhoto ? 0.75 : 0), radius: 1.5, y: 1)
+            .padding(.leading, 7)
+            .padding(.top, 6)
     }
 }
 
-/// 枠をタップしたときのシート。写真、メモ、撮り直し、削除
+/// 枠を押したときのシート。写真、メモ、撮り直し、削除
 struct SlotSheet: View {
     @EnvironmentObject private var store: Store
     @Environment(\.dismiss) private var dismiss
@@ -131,60 +186,63 @@ struct SlotSheet: View {
     var body: some View {
         let al = store.album(albumID)
         let has = al?.shots[slot.k] != nil
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(al?.slotLabel(slot.k) ?? "").style(.heading6).foregroundStyle(Theme.ink)
-                    Text(Cal.slash(slot.date)).dot(14).foregroundStyle(Theme.mute)
-                }
+        NavigationStack {
+            Form {
                 if has, let img = store.image(albumID, slot.k) {
-                    PrintView(image: img, date: slot.date, stampSize: 16)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("ひとことメモ").style(.body4).foregroundStyle(Theme.mute)
-                        TextField("はじめて寝返りした、など", text: $memo, axis: .vertical)
-                            .style(.body3)
+                    Section {
+                        PrintView(image: img, date: slot.date, radius: 0)
+                            .listRowInsets(EdgeInsets())
+                    } footer: {
+                        Text(Cal.slash(slot.date))
+                    }
+                    Section {
+                        TextField("ひとことメモ(はじめて寝返りした、など)", text: $memo, axis: .vertical)
                             .lineLimit(2...3)
-                            .padding(.vertical, 8)
-                            .padding(.horizontal, 12)
-                            .background(Theme.bg, in: RoundedRectangle(cornerRadius: 8))
-                            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.line, lineWidth: 1))
                             .onChange(of: memo) { _, new in if new.count > 60 { memo = String(new.prefix(60)) } }
                     }
-                    Button("メモを保存") {
-                        store.setMemo(memo.trimmingCharacters(in: .whitespacesAndNewlines), album: albumID, slot: slot.k)
-                        dismiss()
+                } else {
+                    Section {
+                        Text("\(Cal.slash(slot.date))の写真はまだありません。").foregroundStyle(Theme.mute)
                     }
-                    .buttonStyle(AppButton(kind: .primary))
                 }
-                HStack(spacing: 8) {
+                Section {
                     Button { open(camera: true) } label: { Label(has ? "撮り直す" : "カメラで撮る", systemImage: "camera") }
-                        .buttonStyle(AppButton(kind: has ? .plain : .primary))
                     Button { open(camera: false) } label: { Label("写真から選ぶ", systemImage: "photo") }
-                        .buttonStyle(AppButton())
                 }
                 if has {
-                    Button { confirmDelete = true } label: { Label("この写真を削除", systemImage: "trash") }
-                        .buttonStyle(AppButton(kind: .danger))
+                    Section {
+                        Button(role: .destructive) { confirmDelete = true } label: {
+                            Label("この写真を削除", systemImage: "trash")
+                        }
+                    }
                 }
-                Button("閉じる") { dismiss() }.buttonStyle(AppButton(kind: .quiet))
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 24)
-            .padding(.bottom, 32)
+            .navigationTitle(al?.slotLabel(slot.k) ?? "")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("完了") { dismiss() }
+                }
+            }
         }
-        .background(Theme.raise.ignoresSafeArea())
-        .presentationDetents([.large])
-        .presentationCornerRadius(24)
         .onAppear { memo = al?.shots[slot.k] ?? "" }
+        .onDisappear { saveMemo() }
         .confirmationDialog("この写真を削除しますか", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("削除する", role: .destructive) {
                 store.deletePhoto(album: albumID, slot: slot.k)
                 dismiss()
             }
-            Button("やめる", role: .cancel) {}
+            Button("キャンセル", role: .cancel) {}
         } message: {
             Text("削除すると元に戻せません。")
         }
+    }
+
+    /// メモは、閉じるときに保存する(保存ボタンは置かない)
+    private func saveMemo() {
+        guard let old = store.album(albumID)?.shots[slot.k] else { return }
+        let new = memo.trimmingCharacters(in: .whitespacesAndNewlines)
+        if new != old { store.setMemo(new, album: albumID, slot: slot.k) }
     }
 
     /// このシートを閉じてから、カメラか写真の選択を開く(シートの上には重ねられないため)
@@ -197,59 +255,72 @@ struct SlotSheet: View {
     }
 }
 
-/// 名前の変更と、アルバムの削除
+/// 名前と表紙の色の変更、アルバムの削除
 struct EditAlbumSheet: View {
     @EnvironmentObject private var store: Store
     @Environment(\.dismiss) private var dismiss
 
     let albumID: String
     @State private var name = ""
+    @State private var cover = "green"
     @State private var error = ""
     @State private var confirmDelete = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("アルバムを編集").style(.heading6).foregroundStyle(Theme.ink)
-            VStack(alignment: .leading, spacing: 4) {
-                Text("名前").style(.body4).foregroundStyle(Theme.mute)
-                TextField("名前", text: $name)
-                    .style(.body3)
-                    .padding(.vertical, 8)
-                    .padding(.horizontal, 12)
-                    .frame(minHeight: 44)
-                    .background(Theme.bg, in: RoundedRectangle(cornerRadius: 8))
-                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.line, lineWidth: 1))
-            }
-            Text("はじまりの日と間隔は、写真の並びがずれるので変えられません。").style(.body6).foregroundStyle(Theme.mute)
-            if !error.isEmpty { Text(error).style(.body4).foregroundStyle(Theme.bad) }
-            HStack(spacing: 8) {
-                Button("やめる") { dismiss() }.buttonStyle(AppButton())
-                Button("保存する") {
-                    let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
-                    if n.isEmpty { error = "名前を入れてください。"; return }
-                    store.rename(albumID, to: String(n.prefix(30)))
-                    dismiss()
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("名前", text: $name)
+                } footer: {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("はじまりの日と間隔は、写真の並びがずれるので変えられません。")
+                        if !error.isEmpty { Text(error).foregroundStyle(Theme.bad) }
+                    }
                 }
-                .buttonStyle(AppButton(kind: .primary))
+                Section("表紙の色") {
+                    CoverSwatches(selection: $cover)
+                }
+                Section {
+                    Button(role: .destructive) { confirmDelete = true } label: {
+                        Label("このアルバムを削除", systemImage: "trash")
+                    }
+                }
             }
-            Button { confirmDelete = true } label: { Label("このアルバムを削除", systemImage: "trash") }
-                .buttonStyle(AppButton(kind: .danger))
-            Spacer(minLength: 0)
+            .navigationTitle("アルバムを編集")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("キャンセル") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("保存") { save() }
+                }
+            }
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 24)
-        .background(Theme.raise.ignoresSafeArea())
-        .presentationDetents([.medium])
-        .presentationCornerRadius(24)
-        .onAppear { name = store.album(albumID)?.name ?? "" }
+        .onAppear {
+            if let al = store.album(albumID) {
+                name = al.name
+                cover = al.coverID
+            }
+        }
         .confirmationDialog("アルバムと中の写真をすべて削除しますか", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("削除する", role: .destructive) {
                 dismiss()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { store.deleteAlbum(albumID) }
             }
-            Button("やめる", role: .cancel) {}
+            Button("キャンセル", role: .cancel) {}
         } message: {
             Text("削除すると元に戻せません。")
         }
+    }
+
+    private func save() {
+        let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if n.isEmpty {
+            error = "名前を入れてください。"
+            return
+        }
+        store.update(albumID, name: String(n.prefix(30)), cover: cover)
+        dismiss()
     }
 }

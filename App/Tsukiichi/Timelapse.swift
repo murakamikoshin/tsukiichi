@@ -114,15 +114,15 @@ enum Timelapse {
             let size = ns.size(withAttributes: attrs)
             ns.draw(at: CGPoint(x: right ? p.x - size.width : p.x, y: p.y - size.height), withAttributes: attrs)
         }
-        text(current.label, font: UIFont(name: "ZenMaruGothic-Bold", size: 64), color: .white, at: CGPoint(x: 42, y: 120))
-        text(current.stamp, font: UIFont(name: "DotGothic16-Regular", size: 48), color: UIColor(hex: 0xFF8A1F),
+        text(current.label, font: UIFont.systemFont(ofSize: 64, weight: .bold), color: .white, at: CGPoint(x: 42, y: 120))
+        text(current.stamp, font: UIFont(name: "DSEG7Classic-Bold", size: 46), color: UIColor(hex: 0xFF8A1F),
              at: CGPoint(x: s - 42, y: s - 36), right: true)
         if !current.memo.isEmpty {
-            text(current.memo, font: UIFont(name: "ZenMaruGothic-Medium", size: 38), color: .white,
+            text(current.memo, font: UIFont.systemFont(ofSize: 38, weight: .medium), color: .white,
                  at: CGPoint(x: 42, y: s - (watermark ? 96 : 40)))
         }
         if watermark {
-            text("つきいちアルバム", font: UIFont(name: "ZenMaruGothic-Bold", size: 32),
+            text("つきいちアルバム", font: UIFont.systemFont(ofSize: 32, weight: .bold),
                  color: UIColor.white.withAlphaComponent(0.85), at: CGPoint(x: 42, y: s - 40))
         }
     }

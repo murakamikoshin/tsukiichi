@@ -19,12 +19,8 @@ struct CropScreen: View {
     @State private var placed = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).style(.heading6).foregroundStyle(Theme.ink)
-                Text(ghostLabel.map { "薄く見えているのが\($0)の写真です。指で動かして同じ構図にそろえます。" } ?? "指で動かして、残したい範囲を決めます。")
-                    .style(.body6).foregroundStyle(Theme.mute)
-            }
+        VStack(spacing: 16) {
+            DarkHeader(title: title)
             GeometryReader { geo in
                 let s = geo.size.width
                 ZStack(alignment: .topLeading) {
@@ -37,8 +33,8 @@ struct CropScreen: View {
                         Image(uiImage: ghost).resizable().frame(width: s, height: s).opacity(opacity).allowsHitTesting(false)
                     }
                 }
-                .frame(width: s, height: s)
-                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .frame(width: s, height: s, alignment: .topLeading)
+                .clipped()
                 .contentShape(Rectangle())
                 .gesture(drag(s).simultaneously(with: pinch(s)))
                 .onAppear {
@@ -52,31 +48,38 @@ struct CropScreen: View {
                 }
             }
             .aspectRatio(1, contentMode: .fit)
-            VStack(spacing: 12) {
-                HStack(spacing: 12) {
-                    Text("拡大").style(.body4).foregroundStyle(Theme.mute)
-                    Slider(value: Binding(get: { zoom }, set: { setZoom($0, side); zoomStart = zoom }), in: 1...4).tint(Theme.acc)
-                }
-                if ghost != nil {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(ghostLabel.map { "薄く見えているのが\($0)の写真です。指で動かして同じ構図にそろえます。" } ?? "指で動かして、残したい範囲を決めます。")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.mute)
+                VStack(spacing: 8) {
                     HStack(spacing: 12) {
-                        Text("前回を重ねる").style(.body4).foregroundStyle(Theme.mute)
-                        Slider(value: $opacity, in: 0...0.8).tint(Theme.acc)
+                        Text("拡大").font(.subheadline).foregroundStyle(Theme.mute).frame(width: 96, alignment: .leading)
+                        Slider(value: Binding(get: { zoom }, set: { setZoom($0, side); zoomStart = zoom }), in: 1...4)
+                    }
+                    if ghost != nil {
+                        HStack(spacing: 12) {
+                            Text("前回を重ねる").font(.subheadline).foregroundStyle(Theme.mute).frame(width: 96, alignment: .leading)
+                            Slider(value: $opacity, in: 0...0.8)
+                        }
                     }
                 }
-            }
-            HStack(spacing: 8) {
-                Button("やめる") { dismiss() }.buttonStyle(AppButton())
-                Button("この位置で保存") {
-                    onDone(render())
-                    dismiss()
+                HStack(spacing: 8) {
+                    Button("やめる") { dismiss() }.buttonStyle(AppButton())
+                    Button("この位置で保存") {
+                        onDone(render())
+                        dismiss()
+                    }
+                    .buttonStyle(AppButton(kind: .fill))
+                    .disabled(side == 0)
                 }
-                .buttonStyle(AppButton(kind: .primary))
-                .disabled(side == 0)
             }
+            .padding(.horizontal, 16)
             Spacer(minLength: 0)
         }
-        .padding(16)
-        .background(Theme.bg.ignoresSafeArea())
+        .background(Color.black.ignoresSafeArea())
+        .tint(Theme.ink)
+        .preferredColorScheme(.dark)
     }
 
     /// 画面上の倍率。zoom が 1 のとき、短い辺が枠ぴったりになる

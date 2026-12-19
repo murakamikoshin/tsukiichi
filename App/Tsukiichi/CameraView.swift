@@ -105,7 +105,7 @@ struct CameraPreview: UIViewRepresentable {
     func updateUIView(_ uiView: PreviewView, context: Context) {}
 }
 
-/// 撮影の画面。前回の写真を薄く重ねて、同じ構図で撮れるようにする
+/// 撮影の画面。前回の写真を薄く重ねて、同じ構図で撮れるようにする。写真に集中できるよう、暗い画面
 struct CameraScreen: View {
     let title: String
     let ghost: UIImage?
@@ -121,56 +121,61 @@ struct CameraScreen: View {
     @State private var failed = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).style(.heading6).foregroundStyle(Theme.ink)
-                if let ghostLabel, taken == nil, cam.state == .ready {
-                    Text("薄く見えているのが\(ghostLabel)の写真です。同じ構図になるように合わせます。")
-                        .style(.body6).foregroundStyle(Theme.mute)
-                }
-            }
+        VStack(spacing: 16) {
+            DarkHeader(title: title)
             stage
-            if let taken {
-                HStack(spacing: 8) {
-                    Button("撮り直す") { withAnimation(Theme.easeFast) { self.taken = nil } }
-                        .buttonStyle(AppButton())
-                    Button("この写真を使う") { onDone(taken); dismiss() }
-                        .buttonStyle(AppButton(kind: .primary))
-                }
-            } else if cam.state == .ready {
-                if ghost != nil {
-                    HStack(spacing: 12) {
-                        Text("前回を重ねる").style(.body4).foregroundStyle(Theme.mute)
-                        Slider(value: $opacity, in: 0...0.8).tint(Theme.acc)
-                    }
-                }
-                HStack(spacing: 8) {
-                    Button { dismiss() } label: { Text("やめる") }
-                        .buttonStyle(AppButton())
-                    Button { cam.flip() } label: { Label("切り替え", systemImage: "arrow.triangle.2.circlepath.camera") }
-                        .buttonStyle(AppButton())
-                    Button {
-                        shooting = true
-                        cam.shoot { img in
-                            shooting = false
-                            if let img { withAnimation(Theme.easeFast) { taken = img } } else { failed = true }
+            VStack(alignment: .leading, spacing: 16) {
+                if let taken {
+                    HStack(spacing: 8) {
+                        Button("撮り直す") { self.taken = nil }
+                            .buttonStyle(AppButton())
+                        Button("この写真を使う") {
+                            onDone(taken)
+                            dismiss()
                         }
-                    } label: { Label("撮る", systemImage: "camera") }
-                        .buttonStyle(AppButton(kind: .primary))
-                        .disabled(shooting)
+                        .buttonStyle(AppButton(kind: .fill))
+                    }
+                } else if cam.state == .ready {
+                    if let ghostLabel {
+                        Text("薄く見えているのが\(ghostLabel)の写真です。同じ構図になるように合わせます。")
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.mute)
+                        HStack(spacing: 12) {
+                            Text("前回を重ねる").font(.subheadline).foregroundStyle(Theme.mute)
+                            Slider(value: $opacity, in: 0...0.8)
+                        }
+                    }
+                    HStack(spacing: 8) {
+                        Button("やめる") { dismiss() }
+                            .buttonStyle(AppButton())
+                        Button { cam.flip() } label: { Label("切り替え", systemImage: "arrow.triangle.2.circlepath.camera") }
+                            .buttonStyle(AppButton())
+                        Button {
+                            shooting = true
+                            failed = false
+                            cam.shoot { img in
+                                shooting = false
+                                if let img { taken = img } else { failed = true }
+                            }
+                        } label: { Label("撮る", systemImage: "camera") }
+                            .buttonStyle(AppButton(kind: .fill))
+                            .disabled(shooting)
+                    }
+                    if failed {
+                        Text("撮影できませんでした。もう一度試してください。").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.bad)
+                    }
+                } else {
+                    Button("閉じる") { dismiss() }.buttonStyle(AppButton())
                 }
-                if failed {
-                    Text("撮影できませんでした。もう一度試してください。").style(.body4).foregroundStyle(Theme.bad)
-                }
-            } else {
-                Button("閉じる") { dismiss() }.buttonStyle(AppButton())
             }
+            .padding(.horizontal, 16)
             Spacer(minLength: 0)
         }
-        .padding(16)
-        .background(Theme.bg.ignoresSafeArea())
+        .background(Color.black.ignoresSafeArea())
+        .tint(Theme.ink)
         .onAppear { cam.start() }
         .onDisappear { cam.stop() }
+        .preferredColorScheme(.dark)
     }
 
     @ViewBuilder private var stage: some View {
@@ -195,16 +200,16 @@ struct CameraScreen: View {
             }
         }
         .aspectRatio(1, contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .clipped()
     }
 
     private func notice(_ title: String, _ body: String, button: String?, action: @escaping () -> Void) -> some View {
         VStack(spacing: 12) {
-            Image(systemName: "camera").font(.system(size: 32)).foregroundStyle(.white.opacity(0.7))
-            Text(title).style(.title3).foregroundStyle(.white)
-            Text(body).style(.body6).foregroundStyle(.white.opacity(0.7)).multilineTextAlignment(.center)
+            Image(systemName: "camera").font(.largeTitle).foregroundStyle(Theme.mute)
+            Text(title).font(.headline)
+            Text(body).font(.subheadline).foregroundStyle(Theme.mute).multilineTextAlignment(.center)
             if let button {
-                Button(button, action: action).buttonStyle(AppButton(kind: .primary, small: true, wide: false))
+                Button(button, action: action).buttonStyle(AppButton(kind: .fill, wide: false))
             }
         }
         .padding(24)

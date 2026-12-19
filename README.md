@@ -37,8 +37,10 @@
 
 ## 見た目の決まり
 
-Web 版と同じ。白い台紙、インクの黒 `#16181D`、日付のオレンジ `#FF6A00`。
-文字は Zen Maru Gothic の1書体(400/500/700)、日付と数字だけ DotGothic16(どちらも OFL)。
-文字サイズ・余白・角丸・動きの値は `Theme.swift` にある名前つきのものだけを使う
-(土台は elayadesign/ai-design-skills の landing-page-design の見た目の決まり)。
-アイコンは SF Symbols。絵文字は使わない。
+`design/DESIGN.md` にまとめてある。要点:
+
+- 並べ方と部品は iOS の標準(ナビゲーション、フォーム、シート、切り替え)。文字は端末の書体
+- 見せ場は2つ: 布張りのアルバムの表紙の色(6色)と、フィルムカメラの日付の焼き込み(7セグメントの DSEG7、OFL)
+- オレンジは日付にだけ使う。ボタンには使わない
+- 色は `design/palette.mjs` が Leonardo でコントラスト比から計算し、`App/Tsukiichi/Palette.swift` と Web 版の変数に書き出す
+- アイコンは SF Symbols。絵文字は使わない

@@ -1,5 +1,6 @@
-// palette.mjs が書き出す。手で直さない(色を変えるときは design/palette.mjs の KEYS を直して node palette.mjs)
+// design/palette.mjs が書き出す。手で直さない(色を変えるときは KEYS を直して node palette.mjs、できたものを App/Tsukiichi/ に置く)
 import SwiftUI
+import UIKit
 
 enum Palette {
     static let bg = Theme.dyn(0xFFFFFF, 0x000000)
@@ -11,25 +12,24 @@ enum Palette {
     static let today = Theme.dyn(0xF56000, 0xFF6E17)
     static let todayText = Theme.dyn(0xD44100, 0xFF6E17)
     static let bad = Theme.dyn(0xDB3527, 0xDB3829)
-    static let greenWash = Theme.dyn(0xECF1EE, 0x002710)
-    static let greenText = Theme.dyn(0x4E7F66, 0x709883)
-    static let navyWash = Theme.dyn(0xECF0F6, 0x031B58)
-    static let navyText = Theme.dyn(0x5B75A9, 0x7990BA)
-    static let wineWash = Theme.dyn(0xF8ECED, 0x4B0004)
-    static let wineText = Theme.dyn(0xB35A63, 0xC57A80)
-    static let ochreWash = Theme.dyn(0xF5EEE2, 0x3F1300)
-    static let ochreText = Theme.dyn(0x9C6C00, 0xB78729)
-    static let slateWash = Theme.dyn(0xEDF1F3, 0x002434)
-    static let slateText = Theme.dyn(0x58798C, 0x7993A2)
-    static let sumiWash = Theme.dyn(0xEFEFF0, 0x212126)
-    static let sumiText = Theme.dyn(0x747579, 0x8F8F92)
+    /// 写真の上の日付。オレンジは日付にだけ使う
     static let stamp = Color(UIColor(hex: 0xFF8A1F))
-    static let covers: [(id: String, name: String, color: Color)] = [
-        ("green", "深緑", Color(UIColor(hex: 0x246145))),
-        ("navy", "紺", Color(UIColor(hex: 0x375592))),
-        ("wine", "えんじ", Color(UIColor(hex: 0x9C2E40))),
-        ("ochre", "黄土", Color(UIColor(hex: 0x7B4C00))),
-        ("slate", "灰青", Color(UIColor(hex: 0x385A6D))),
-        ("sumi", "墨", Color(UIColor(hex: 0x56565B))),
+
+    /// 表紙の色。白文字が 7:1 以上で読める濃さにそろえてある
+    struct Cover: Identifiable {
+        let id: String
+        let name: String
+        let color: Color
+        /// 写真のない枠の地の色
+        let wash: Color
+    }
+    static let covers: [Cover] = [
+        Cover(id: "green", name: "深緑", color: Color(UIColor(hex: 0x246145)), wash: Theme.dyn(0xECF1EE, 0x002710)),
+        Cover(id: "navy", name: "紺", color: Color(UIColor(hex: 0x375592)), wash: Theme.dyn(0xECF0F6, 0x031B58)),
+        Cover(id: "wine", name: "えんじ", color: Color(UIColor(hex: 0x9C2E40)), wash: Theme.dyn(0xF8ECED, 0x4B0004)),
+        Cover(id: "ochre", name: "黄土", color: Color(UIColor(hex: 0x7B4C00)), wash: Theme.dyn(0xF5EEE2, 0x3F1300)),
+        Cover(id: "slate", name: "灰青", color: Color(UIColor(hex: 0x385A6D)), wash: Theme.dyn(0xEDF1F3, 0x002434)),
+        Cover(id: "sumi", name: "墨", color: Color(UIColor(hex: 0x56565B)), wash: Theme.dyn(0xEFEFF0, 0x212126)),
     ]
+    static func cover(_ id: String) -> Cover { covers.first(where: { $0.id == id }) ?? covers[0] }
 }

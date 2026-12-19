@@ -13,7 +13,7 @@ struct TsukiichiApp: App {
             HomeView()
                 .environmentObject(store)
                 .environmentObject(shop)
-                .tint(Theme.acc)
+                .tint(Theme.ink)
                 .onAppear {
                     notifications.onOpen = { id in Task { @MainActor in store.openAlbumID = id } }
                     UNUserNotificationCenter.current().delegate = notifications

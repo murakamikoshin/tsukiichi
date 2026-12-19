@@ -20,6 +20,15 @@ enum Kind: String, Codable, CaseIterable, Identifiable {
         case .other: return "スタートの日"
         }
     }
+    /// 表紙の色の初期値
+    var defaultCover: String {
+        switch self {
+        case .kid: return "ochre"
+        case .pet: return "slate"
+        case .pair: return "wine"
+        case .other: return "green"
+        }
+    }
 }
 
 /// 撮る間隔。Web 版と同じ記号(w1, m1 …)で保存する
@@ -67,6 +76,8 @@ struct Album: Codable, Identifiable, Equatable {
     var created: Date
     /// 枠番号 → ひとことメモ。写真がある枠だけ入る
     var shots: [Int: String] = [:]
+    /// 表紙の色(Palette.covers の id)。古いデータには無いので、無ければ種類ごとの色
+    var cover: String?
 }
 
 struct Slot: Identifiable, Equatable {
@@ -98,18 +109,17 @@ enum Cal {
         return "\(c.year ?? 0)/\(c.month ?? 0)/\(c.day ?? 0)"
     }
 
-    /// フィルムカメラの日付焼き込み風: '26 12 19
+    /// フィルムカメラの日付: 26 12 19。7セグメントの書体 DSEG7 では「!」が、消灯している1けた分の空き
     static func stamp(_ d: Date) -> String {
         let c = cal.dateComponents([.year, .month, .day], from: d)
-        let y = String(format: "%02d", (c.year ?? 0) % 100)
-        let m = String(c.month ?? 0)
-        let dd = String(c.day ?? 0)
-        return "'\(y) \(m.count < 2 ? " " + m : m) \(dd.count < 2 ? " " + dd : dd)"
+        func seg(_ n: Int) -> String { n < 10 ? "!\(n)" : "\(n)" }
+        return String(format: "%02d", (c.year ?? 0) % 100) + " " + seg(c.month ?? 0) + " " + seg(c.day ?? 0)
     }
 }
 
 extension Album {
     var startDate: Date { Cal.date(year, month, day) }
+    var coverID: String { cover ?? kind.defaultCover }
 
     /// k 番目の枠の日。月で進むときは月末をはみ出さない(1/31 の1ヶ月後は 2/28)
     func slotDate(_ k: Int) -> Date {

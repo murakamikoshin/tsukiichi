@@ -15,7 +15,7 @@ targets:
     info:
       path: App/Tsukiichi/Info.plist
       properties:
-        UIAppFonts: [ZenMaruGothic-Regular.ttf, ZenMaruGothic-Medium.ttf, ZenMaruGothic-Bold.ttf, DotGothic16-Regular.ttf]
+        UIAppFonts: [DSEG7Classic-Bold.ttf]
         ITSAppUsesNonExemptEncryption: false
         NSCameraUsageDescription: 記念日の写真を撮るためにカメラを使います。
         NSPhotoLibraryAddUsageDescription: タイムラプスの動画を写真に保存します。
