@@ -1,8 +1,8 @@
-import StoreKitTest
 import XCTest
 
 /// シミュレーターでアプリをひととおり動かす。
-/// 見ること: 落ちないこと、写真を選んで保存できること、タイムラプスと見くらべが開くこと、Pro の購入と復元。
+/// 見ること: 落ちないこと、写真を選んで保存できること、タイムラプスと見くらべが開くこと、Pro の購入と復元のボタンが出て、
+/// 押すと App Store の手続き(サインイン)まで進むこと。買ったあとの動きは Tests/PurchaseTests.swift で確かめる。
 /// ついでに、ストアに出すスクショと、Pro の審査用の画像を撮る。
 /// 画像と記録(log.txt)は Mac 側の ~/tsukiichi-shots に書く(GitHub Actions の ui-check.yml がそこから拾う)。
 /// 見本の写真は ci/demo の絵(このリポジトリで描いたもの)。アプリの書類フォルダに直接置く。
@@ -147,6 +147,30 @@ final class WalkTests: XCTestCase {
         if n > 0 {
             alert.buttons.element(boundBy: n - 1).tap()
             log("OK  許可した(最後のボタン): " + what)
+        }
+    }
+
+    /// 購入や復元を押すと、App Store が Apple Account のサインインを求める(本物のストアにつながっている)。
+    /// ここではサインインせずにやめる
+    func cancelStoreSignIn(_ what: String) {
+        let alert = springboard.alerts.firstMatch
+        if alert.waitForExistence(timeout: 25) {
+            log("OK  App Store の手続きが出た(\(what)): " + alert.label)
+            shot("p_signin_" + (what == "購入" ? "buy" : "restore"))
+            for label in ["Cancel", "キャンセル"] {
+                let b = alert.buttons[label]
+                if b.exists {
+                    b.tap()
+                    log("OK  サインインをやめた(\(what))")
+                    return
+                }
+            }
+            bad("サインインのダイアログをやめられない(\(what))")
+            dump("signin_" + what, springboard)
+        } else {
+            bad("\(what)を押しても、App Store の手続きが出ない")
+            dump("no_signin_" + what, springboard)
+            dump("no_signin_app_" + what)
         }
     }
 
@@ -305,7 +329,17 @@ final class WalkTests: XCTestCase {
             see(app.buttons["撮り直す"], "枠のシート(写真あり)")
             let memo = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
             if tap(memo, "メモの欄") {
-                memo.typeText("first day")
+                if !app.keyboards.firstMatch.waitForExistence(timeout: 3) {
+                    memo.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).tap()
+                }
+                if app.keyboards.firstMatch.waitForExistence(timeout: 4) {
+                    sleep(1)
+                    app.typeText("first day")
+                    log("OK  メモを書いた")
+                } else {
+                    bad("メモの欄を押してもキーボードが出ない")
+                    dump("memo_keyboard")
+                }
             }
             shot("f08_slot")
             tap(app.buttons["完了"], "枠のシートを閉じる")
@@ -342,18 +376,6 @@ final class WalkTests: XCTestCase {
         guard seed() else {
             XCTFail(problems.joined(separator: "\n"))
             return
-        }
-
-        var session: SKTestSession?
-        do {
-            let s = try SKTestSession(configurationFileNamed: "Tsukiichi")
-            s.resetToDefaultState()
-            s.disableDialogs = true
-            s.clearTransactions()
-            session = s
-            log("OK  StoreKit のテスト用の設定を読んだ")
-        } catch {
-            bad("StoreKit のテスト用の設定を読めない: \(error.localizedDescription)")
         }
 
         app.launch()
@@ -454,70 +476,62 @@ final class WalkTests: XCTestCase {
         see(text(containing: "無料プラン"), "無料プランの表示", timeout: 5)
         shot("s10_settings")
         tap(button(containing: "Pro(買い切り)"), "Pro(買い切り)")
+        see(app.staticTexts["買い切りで、ずっと使える"], "Proのシート")
         see(app.buttons["以前の購入を復元する"], "復元のボタン")
         let buy = button(containing: "購入する")
         if see(buy, "購入のボタン") {
-            // 値段がストアから読めるまで少し待つ
-            let priced = button(containing: "で購入する")
-            let hasPrice = priced.waitForExistence(timeout: 10)
-            log((hasPrice ? "OK  " : "NG  ") + "購入のボタンの文字: " + buy.label)
-            if !hasPrice { problems.append("購入のボタンに値段が出ない: " + buy.label) }
+            // 値段は App Store から読む。読めるまで少し待つ
+            let hasPrice = button(containing: "で購入する").waitForExistence(timeout: 15)
+            if hasPrice {
+                log("OK  購入のボタンに、ストアから読んだ値段が出た: " + buy.label)
+            } else {
+                bad("購入のボタンに値段が出ない: " + buy.label)
+            }
             sleep(1)
             shot("p01_pro")
             buy.tap()
-            if see(text(containing: "Proになりました"), "購入できた知らせ", timeout: 20) {
-                see(app.staticTexts["Proを使っています"], "Proを使っています")
-            } else {
-                dump("purchase_springboard", springboard)
-            }
-            sleep(1)
-            shot("p02_bought")
+            log("OK  押した: 購入のボタン")
+            cancelStoreSignIn("購入")
+            alive("購入をやめたあと")
+            sleep(2)
+            shot("p02_after_buy_cancel")
         }
         tap(app.buttons["閉じる"], "Proのシートを閉じる")
-        see(text(containing: "購入済み"), "設定に「購入済み」", timeout: 5)
-        shot("p03_settings_pro")
         tap(app.buttons["完了"], "設定を閉じる")
 
-        // Pro なら2つ目以降も作れる
+        // 無料で2つ目を作ろうとすると Pro の案内。そこから復元を押す
         sleep(1)
-        tap(app.buttons["新しいアルバム"], "新しいアルバム(Pro)")
-        if see(app.navigationBars["新しいアルバム"], "Proなら新しいアルバムのシートが開く", timeout: 6) {
-            shot("p04_new_as_pro")
-            tap(app.buttons["キャンセル"], "キャンセル")
-        }
-        alive("Proの購入のあと")
-
-        // 購入を消して開き直す → 無料に戻り、2つ目は Pro の案内。復元を押す
-        if let session {
-            session.clearTransactions()
-            app.terminate()
-            app.launch()
-            see(app.staticTexts["はると"], "開き直した一覧")
+        tap(app.buttons["新しいアルバム"], "新しいアルバム(無料、もう3冊ある)")
+        if see(app.staticTexts["2つ目のアルバムはProで作れます"], "無料は2つ目でProの案内", timeout: 8) {
+            sleep(1)
+            shot("p03_limit")
+            tap(app.buttons["以前の購入を復元する"], "以前の購入を復元する")
+            cancelStoreSignIn("復元")
+            alive("復元をやめたあと")
             sleep(2)
-            tap(app.buttons["新しいアルバム"], "新しいアルバム(無料)")
-            if see(app.staticTexts["2つ目のアルバムはProで作れます"], "無料は2つ目でProの案内", timeout: 8) {
-                sleep(2)
-                shot("p05_limit")
-                tap(app.buttons["以前の購入を復元する"], "以前の購入を復元する")
-                if text(containing: "復元できる購入が見つかりませんでした").waitForExistence(timeout: 20) {
-                    log("OK  復元: 購入がないときの知らせが出た")
-                } else if text(containing: "購入を復元しました").waitForExistence(timeout: 2) {
-                    log("OK  復元: 復元できた知らせが出た")
-                } else {
-                    bad("復元を押しても知らせが出ない")
-                    dump("restore")
-                    dump("restore_springboard", springboard)
-                }
-                shot("p06_restore")
-                // もう一度買ってから、復元で戻ること
-                let buy = button(containing: "購入する")
-                if buy.waitForExistence(timeout: 5) {
-                    buy.tap()
-                    see(text(containing: "Proになりました"), "2回目の購入", timeout: 20)
-                }
+            shot("p04_after_restore_cancel")
+            tap(app.buttons["閉じる"], "Proのシートを閉じる")
+        }
+
+        // タイムラプスの画面からも Pro の案内に行ける
+        sleep(1)
+        tap(button(containing: "むぎ"), "「むぎ」を開く")
+        if tap(app.buttons["タイムラプス"], "タイムラプス(むぎ)") {
+            sleep(2)
+            shot("s11_player_pet")
+            if tap(app.buttons["Proを見る"], "Proを見る") {
+                see(app.staticTexts["ロゴなしの動画はProで保存できます"], "タイムラプスからのProの案内")
                 tap(app.buttons["閉じる"], "Proのシートを閉じる")
             }
+            sleep(1)
+            tapTopmost(["閉じる"], "タイムラプスを閉じる")
         }
+        sleep(1)
+        shot("s12_album_pet")
+        tap(app.navigationBars.buttons.firstMatch, "一覧に戻る")
+        tap(button(containing: "ふたり"), "「ふたり」を開く")
+        sleep(1)
+        shot("s13_album_pair")
         alive("最後")
         XCTAssertTrue(problems.isEmpty, problems.joined(separator: "\n"))
     }

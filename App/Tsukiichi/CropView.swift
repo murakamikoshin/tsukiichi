@@ -19,6 +19,24 @@ struct CropScreen: View {
     @State private var placed = false
 
     var body: some View {
+        // 写真の選択を閉じた直後に開くと、上の安全な領域が 0 と報告されて、題が時計に重なることがある。
+        // そのときは、ウインドウの値との差だけ下げる
+        GeometryReader { outer in
+            content
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .padding(.top, max(0, Self.windowTopInset - outer.safeAreaInsets.top))
+        }
+        .background(Color.black.ignoresSafeArea())
+        .tint(Theme.ink)
+        .preferredColorScheme(.dark)
+    }
+
+    private static var windowTopInset: CGFloat {
+        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+        return (windows.first(where: \.isKeyWindow) ?? windows.first)?.safeAreaInsets.top ?? 0
+    }
+
+    private var content: some View {
         VStack(spacing: 16) {
             DarkHeader(title: title)
             GeometryReader { geo in
@@ -77,9 +95,6 @@ struct CropScreen: View {
             .padding(.horizontal, 16)
             Spacer(minLength: 0)
         }
-        .background(Color.black.ignoresSafeArea())
-        .tint(Theme.ink)
-        .preferredColorScheme(.dark)
     }
 
     /// 画面上の倍率。zoom が 1 のとき、短い辺が枠ぴったりになる

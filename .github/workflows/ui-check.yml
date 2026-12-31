@@ -1,5 +1,5 @@
 # シミュレーターでアプリをひととおり動かす(UITests/WalkTests.swift)。秘密情報は使わない。手動で動かす。
-# 落ちないか、Pro の購入と復元が動くかを見て、ストア用のスクショも撮る。
+# 落ちないか、Pro の購入と復元が動くか(Tests/PurchaseTests.swift)を見て、ストア用のスクショも撮る。
 # 撮った画像と記録は ci-shots ブランチに置く(毎回上書き)。
 name: UI check
 on: workflow_dispatch
@@ -48,9 +48,10 @@ jobs:
           set -o pipefail
           xcodebuild test -project Tsukiichi.xcodeproj -scheme Tsukiichi -configuration Debug \
             -destination "id=$UDID" -resultBundlePath "$RUNNER_TEMP/walk.xcresult" \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -maximum-test-execution-time-allowance 900 \
             > "$RUNNER_TEMP/test.log" 2>&1 && echo "TEST_OK=1" >> "$GITHUB_ENV" || echo "TEST_OK=0" >> "$GITHUB_ENV"
-          grep -E "App/Tsukiichi/.*: (error|warning):|UITests/.*: (error|warning):" "$RUNNER_TEMP/test.log" | sed "s#$GITHUB_WORKSPACE/##" | sort -u || true
-          grep -E "WALK |error:|Test Case|TEST (SUCCEEDED|FAILED)|BUILD (SUCCEEDED|FAILED)|Executed" "$RUNNER_TEMP/test.log" | tail -200 || true
+          grep -E "(App/Tsukiichi|UITests|Tests)/.*: (error|warning):" "$RUNNER_TEMP/test.log" | sed "s#$GITHUB_WORKSPACE/##" | sort -u || true
+          grep -E "WALK |PURCHASE |error:|Test Case|TEST (SUCCEEDED|FAILED)|BUILD (SUCCEEDED|FAILED)|Executed" "$RUNNER_TEMP/test.log" | tail -200 || true
           mkdir -p ~/tsukiichi-shots
           tail -150 "$RUNNER_TEMP/test.log" > ~/tsukiichi-shots/xcodebuild_tail.txt
           ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i tsukiichi > ~/tsukiichi-shots/crash_reports.txt || echo "(クラッシュの記録なし)" > ~/tsukiichi-shots/crash_reports.txt
@@ -68,5 +69,6 @@ jobs:
           git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ci-shots
       - name: Result
         run: |
+          cat ~/tsukiichi-shots/purchase_log.txt || true
           cat ~/tsukiichi-shots/log.txt || true
           [ "$TEST_OK" = "1" ] || { echo "::error::通し確認で問題が出た(log.txt を見る)"; exit 1; }

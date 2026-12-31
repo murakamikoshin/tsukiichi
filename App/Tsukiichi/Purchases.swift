@@ -71,6 +71,8 @@ final class Purchases: ObservableObject {
             @unknown default:
                 break
             }
+        } catch StoreKitError.userCancelled {
+            // 自分でやめたときは、何も出さない
         } catch {
             message = "購入できませんでした。もう一度試してください。"
         }
@@ -83,6 +85,8 @@ final class Purchases: ObservableObject {
             try await AppStore.sync()
             await refresh()
             message = isPro ? "購入を復元しました" : "復元できる購入が見つかりませんでした。"
+        } catch StoreKitError.userCancelled {
+            // サインインを自分でやめたときは、何も出さない
         } catch {
             message = "復元できませんでした。もう一度試してください。"
         }
