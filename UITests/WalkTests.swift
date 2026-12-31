@@ -69,13 +69,46 @@ final class WalkTests: XCTestCase {
 
     @discardableResult
     func tap(_ el: XCUIElement, _ name: String, timeout: TimeInterval = 10) -> Bool {
-        if el.waitForExistence(timeout: timeout) {
-            el.tap()
-            log("OK  押した: " + name)
-            return true
+        let file = name.replacingOccurrences(of: " ", with: "_").replacingOccurrences(of: "/", with: "_")
+        guard el.waitForExistence(timeout: timeout) else {
+            bad("押せない(見つからない): " + name)
+            dump(file)
+            return false
         }
-        bad("押せない(見つからない): " + name)
-        dump(name.replacingOccurrences(of: " ", with: "_").replacingOccurrences(of: "/", with: "_"))
+        // 上にシートなどが重なっていると押せない。少し待っても押せなければ、押さずに記録する
+        var waited = 0
+        while !el.isHittable && waited < 8 {
+            usleep(500_000)
+            waited += 1
+        }
+        guard el.isHittable else {
+            bad("押せない(何かの下に隠れている): " + name)
+            dump(file)
+            return false
+        }
+        el.tap()
+        log("OK  押した: " + name)
+        return true
+    }
+
+    /// 同じ名前のボタンがいくつかあるとき、いちばん上にあって押せるものを押す
+    @discardableResult
+    func tapTopmost(_ labels: [String], _ name: String) -> Bool {
+        for label in labels {
+            let q = app.buttons.matching(NSPredicate(format: "label == %@ OR identifier == %@", label, label))
+            let n = q.count
+            var i = n - 1
+            while i >= 0 {
+                let el = q.element(boundBy: i)
+                if el.isHittable {
+                    el.tap()
+                    log("OK  押した: \(name) (\(label))")
+                    return true
+                }
+                i -= 1
+            }
+        }
+        log("--  押せるものが無かった: " + name)
         return false
     }
 
@@ -117,26 +150,18 @@ final class WalkTests: XCTestCase {
         }
     }
 
-    /// 写真の選択の画面で、いちばん新しい写真を選ぶ
+    /// 写真の選択の画面で、いちばん新しい写真(左上)を選ぶ
     func pickNewestPhoto(_ name: String) -> Bool {
-        sleep(3)
-        shot(name + "_picker")
         let picker = XCUIApplication(bundleIdentifier: "com.apple.mobileslideshow.photospicker")
-        for (label, root) in [("app", app), ("picker", picker)] {
-            let q = root.scrollViews.images
-            if q.firstMatch.waitForExistence(timeout: 6) {
-                let n = q.count
-                // 新しい写真は下にある。見えている中でいちばん後ろを押す
-                var i = n - 1
-                while i >= 0 {
-                    let el = q.element(boundBy: i)
-                    if el.isHittable {
-                        el.tap()
-                        log("OK  写真を選んだ: \(label) の \(n) 枚中 \(i + 1) 枚目")
-                        return true
-                    }
-                    i -= 1
-                }
+        for (label, root) in [("picker", picker), ("app", app)] {
+            let cell = root.images.matching(identifier: "PXGGridLayout-Info").firstMatch
+            if cell.waitForExistence(timeout: 12) {
+                sleep(2)
+                shot(name + "_picker")
+                // 別のプロセスの画面なので、場所を指定して押す
+                cell.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+                log("OK  写真を選んだ: \(label) \(cell.label)")
+                return true
             }
         }
         bad("写真の選択で、写真を押せなかった")
@@ -333,6 +358,8 @@ final class WalkTests: XCTestCase {
 
         app.launch()
         see(app.staticTexts["はると"], "一覧に見本のアルバム")
+        see(app.staticTexts["むぎ"], "一覧に2冊目", timeout: 4)
+        see(app.staticTexts["ふたり"], "一覧に3冊目", timeout: 4)
         sleep(2)
         shot("s01_home")
 
@@ -363,16 +390,23 @@ final class WalkTests: XCTestCase {
                         log("OK  動画ができて、共有シートが開いた(はず)")
                     }
                     shot("s04_share")
-                    // 共有シートを、上の暗いところを押して閉じる
-                    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.06)).tap()
+                    try? app.debugDescription.data(using: .utf8)?.write(to: Self.outDir.appendingPathComponent("tree_share.txt"))
+                    // 共有シートを閉じる(右上の×)。名前で押せなければ場所で押す
+                    if !tapTopmost(["Close", "閉じる", "close", "xmark"], "共有シートを閉じる") {
+                        app.coordinate(withNormalizedOffset: CGVector(dx: 0.905, dy: 0.118)).tap()
+                    }
                     sleep(2)
+                    if !app.buttons["動画で保存"].isHittable {
+                        app.coordinate(withNormalizedOffset: CGVector(dx: 0.905, dy: 0.118)).tap()
+                        sleep(2)
+                    }
                 } else {
                     bad("動画づくりが120秒で終わらない")
                 }
             }
             alive("動画を作ったあと")
             shot("s04b_after_share")
-            tap(app.buttons["閉じる"].firstMatch, "タイムラプスを閉じる")
+            tapTopmost(["閉じる"], "タイムラプスを閉じる")
         }
 
         // 見くらべ
@@ -381,7 +415,7 @@ final class WalkTests: XCTestCase {
             see(app.staticTexts["まんなかの線を左右に動かします"], "見くらべの画面")
             sleep(1)
             shot("s05_compare")
-            tap(app.buttons["閉じる"].firstMatch, "見くらべを閉じる")
+            tapTopmost(["閉じる"], "見くらべを閉じる")
         }
         alive("見くらべを閉じたあと")
 

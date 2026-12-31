@@ -98,8 +98,12 @@ if (step("rights")) {
 if (step("price")) {
   console.log("== price");
   await attempt("アプリは無料", async () => {
-    const cur = await tryGet(`/v1/apps/${app.id}/appPriceSchedule?include=baseTerritory`);
-    if (cur.data?.relationships?.baseTerritory?.data?.id) { console.log("      もう入っている(基準", cur.data.relationships.baseTerritory.data.id + ")"); return; }
+    // 値段の表は最初から形だけある。手で決めた値段が1つでもあれば、もう入っている
+    const cur = await tryGet(`/v1/apps/${app.id}/appPriceSchedule`);
+    if (cur.data?.id) {
+      const manual = await tryGet(`/v1/appPriceSchedules/${cur.data.id}/manualPrices?limit=5`);
+      if (manual.data?.length) { console.log("      もう入っている"); return; }
+    }
     let next = `/v1/apps/${app.id}/appPricePoints?filter[territory]=JPN&limit=200`, point = null;
     while (next && !point) { const r = await get(next); point = r.data.find(x => Number(x.attributes.customerPrice) === 0); next = r.links?.next; }
     if (!point) throw new Error("無料の値段が見つからない");

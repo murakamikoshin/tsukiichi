@@ -143,7 +143,8 @@ struct CoverTile: View {
         .foregroundStyle(.white)
         .background(cover.color, in: RoundedRectangle(cornerRadius: 5))
         .shadow(color: .black.opacity(0.14), radius: 3, y: 1)
-        .id(store.photoRev)
+        // 写真が差し替わったら描き直す。id はアルバムごとに別にする(同じ id が並ぶと、2冊目からが表示されない)
+        .id("\(album.id)-\(store.photoRev)")
     }
 
     /// 白いふちのついたプリント
