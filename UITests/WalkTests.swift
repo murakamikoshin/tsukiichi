@@ -132,7 +132,8 @@ final class WalkTests: XCTestCase {
     /// iOS が出す許可のダイアログ(通知・カメラ)を許可する。出なければ何もしない
     func allowSystemAlert(_ what: String) {
         let alert = springboard.alerts.firstMatch
-        guard alert.waitForExistence(timeout: 4) else {
+        // 遅い日は出るまでに数秒かかる。短く待つと、次の操作のときに出てきて邪魔をする
+        guard alert.waitForExistence(timeout: 12) else {
             log("--  許可のダイアログは出なかった: " + what)
             return
         }
