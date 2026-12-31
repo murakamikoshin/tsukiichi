@@ -46,8 +46,8 @@ for (const p of iaps) {
   for (const l of locs) console.log("  ", JSON.stringify(l.attributes));
   const shot = await tryGet(`/v2/inAppPurchases/${p.id}/appStoreReviewScreenshot`);
   console.log("   審査用の画像", shot.error ?? (shot.data ? JSON.stringify({ fileName: shot.data.attributes.fileName, state: shot.data.attributes.assetDeliveryState?.state }) : "(まだない)"));
-  const av = await tryGet(`/v2/inAppPurchases/${p.id}/inAppPurchaseAvailability?include=availableTerritories&limit[availableTerritories]=200`);
-  console.log("   販売する国", av.error ?? `${(av.data?.relationships?.availableTerritories?.data || []).length} か国 / 新しい国にも出す=${av.data?.attributes?.availableInNewTerritories}`);
+  const av = await tryGet(`/v2/inAppPurchases/${p.id}/inAppPurchaseAvailability?include=availableTerritories&limit[availableTerritories]=50`);
+  console.log("   販売する国", av.error ?? `${av.data?.relationships?.availableTerritories?.meta?.paging?.total ?? "?"} か国 / 新しい国にも出す=${av.data?.attributes?.availableInNewTerritories}`);
   const ps = await tryGet(`/v2/inAppPurchases/${p.id}/iapPriceSchedule?include=baseTerritory,manualPrices`);
   console.log("   値段の基準", ps.error ?? ps.data?.relationships?.baseTerritory?.data?.id);
 }
@@ -56,8 +56,17 @@ if (!iaps.find(p => p.attributes.productId === PRO_ID)) console.log(" ! Pro が�
 console.log("== アプリの値段と配信する国");
 const price = await tryGet(`/v1/apps/${app.id}/appPriceSchedule?include=baseTerritory,manualPrices`);
 console.log(" 値段", price.error ?? `基準 ${price.data?.relationships?.baseTerritory?.data?.id ?? "(なし)"} 手で決めた値段 ${(price.included || []).filter(x => x.type === "appPrices").length} 件`);
-const avail = await tryGet(`/v1/apps/${app.id}/appAvailabilityV2?include=territoryAvailabilities&limit[territoryAvailabilities]=200`);
-console.log(" 配信", avail.error ?? `${(avail.included || []).filter(x => x.attributes?.available).length} か国 / 新しい国にも出す=${avail.data?.attributes?.availableInNewTerritories}`);
+const avail = await tryGet(`/v1/apps/${app.id}/appAvailabilityV2`);
+if (avail.error) console.log(" 配信", avail.error);
+else {
+  let on = 0, off = [], next = `/v2/appAvailabilities/${avail.data.id}/territoryAvailabilities?limit=200&include=territory`;
+  while (next) {
+    const r = await get(next);
+    for (const t of r.data) { if (t.attributes.available) on++; else off.push(t.relationships?.territory?.data?.id ?? "?"); }
+    next = r.links?.next;
+  }
+  console.log(` 配信 ${on} か国 / 出していない国: ${off.join(",") || "(なし)"} / 新しい国にも出す=${avail.data.attributes.availableInNewTerritories}`);
+}
 
 console.log("== 審査への提出");
 const subs = (await get(`/v1/reviewSubmissions?filter[app]=${app.id}&limit=10&include=items`)).data;
