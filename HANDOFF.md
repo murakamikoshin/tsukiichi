@@ -1,5 +1,12 @@
 # 引き継ぎ
 
+## 2026-12-31 GitHub に上げて、Build check が通った
+
+- リポジトリは murakamikoshin/tsukiichi(公開)。Actions の Build check(署名なし、シミュレーター向け)が Xcode 26.6 で通った
+- 下に「まだ一度もコンパイルしていない」とあるのは、この日より前の話。コンパイルは通る。**実機ではまだ一度も動かしていない**
+- TestFlight と審査提出はまだしていない。TestFlight を回すには Secrets 3つ(ASC_KEY_ID / ASC_ISSUER_ID / ASC_KEY_P8_BASE64)と、
+  App Store Connect でのアプリ登録(バンドル ID com.koshin.tsukiichi)が要る
+
 ## 2026-12-19 見た目の作り直し
 
 - 最初の版は「AI が作った画面」に見えたので、Web 版 → iOS 版の順で作り直した。決まりは `design/DESIGN.md`

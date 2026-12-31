@@ -22,8 +22,8 @@ final class Store: ObservableObject {
         }
     }
 
-    static let freeAlbums = 1
-    static let photoSide: CGFloat = 1080
+    nonisolated static let freeAlbums = 1
+    nonisolated static let photoSide: CGFloat = 1080
 
     private let dir: URL
     private let photoDir: URL
