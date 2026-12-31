@@ -20,5 +20,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build -project Tsukiichi.xcodeproj -scheme Tsukiichi -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/build.log" | grep -E "error:|warning: unre|BUILD (SUCCEEDED|FAILED)" || true
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/build.log" 2>&1 || true
+          # アプリのソースについたエラーと警告を、重なりを除いて出す
+          grep -E "App/Tsukiichi/.*: (error|warning):" "$RUNNER_TEMP/build.log" | sed "s#$GITHUB_WORKSPACE/##" | sort -u || true
+          grep -E "^(error|xcodebuild: error):|BUILD (SUCCEEDED|FAILED)" "$RUNNER_TEMP/build.log" || true
           grep -q "BUILD SUCCEEDED" "$RUNNER_TEMP/build.log"
