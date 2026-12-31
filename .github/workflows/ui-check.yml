@@ -1,0 +1,72 @@
+# シミュレーターでアプリをひととおり動かす(UITests/WalkTests.swift)。秘密情報は使わない。手動で動かす。
+# 落ちないか、Pro の購入と復元が動くかを見て、ストア用のスクショも撮る。
+# 撮った画像と記録は ci-shots ブランチに置く(毎回上書き)。
+name: UI check
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  walk:
+    runs-on: macos-26
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode 26
+        run: sudo xcode-select -s /Applications/Xcode_26.6.app
+      - name: Generate project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Boot a 6.9-inch iPhone simulator
+        run: |
+          xcrun simctl list devices available | grep -i iphone || true
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          best=None
+          for rt,devs in sorted(d.items()):
+              if 'iOS' not in rt: continue
+              for x in devs:
+                  n=x['name']
+                  if n in ('iPhone 17 Pro Max','iPhone 16 Pro Max'): best=(rt,n,x['udid'])
+          print(best[2] if best else '')
+          ")
+          [ -n "$UDID" ] || { echo "::error::6.9インチの iPhone のシミュレーターが無い"; exit 1; }
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl list devices | grep "$UDID"
+          # ステータスバーを 9:41・満充電にそろえる
+          xcrun simctl status_bar "$UDID" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 || true
+          # 写真の選択で選ぶ見本(いちばん新しい写真になる)
+          xcrun simctl addmedia "$UDID" ci/demo/kid_11.jpg
+          rm -rf ~/tsukiichi-shots
+      - name: Walk through the app
+        env:
+          TEST_RUNNER_SEED_DIR: ${{ github.workspace }}/ci/demo
+        run: |
+          set -o pipefail
+          xcodebuild test -project Tsukiichi.xcodeproj -scheme Tsukiichi -configuration Debug \
+            -destination "id=$UDID" -resultBundlePath "$RUNNER_TEMP/walk.xcresult" \
+            > "$RUNNER_TEMP/test.log" 2>&1 && echo "TEST_OK=1" >> "$GITHUB_ENV" || echo "TEST_OK=0" >> "$GITHUB_ENV"
+          grep -E "App/Tsukiichi/.*: (error|warning):|UITests/.*: (error|warning):" "$RUNNER_TEMP/test.log" | sed "s#$GITHUB_WORKSPACE/##" | sort -u || true
+          grep -E "WALK |error:|Test Case|TEST (SUCCEEDED|FAILED)|BUILD (SUCCEEDED|FAILED)|Executed" "$RUNNER_TEMP/test.log" | tail -200 || true
+          mkdir -p ~/tsukiichi-shots
+          tail -150 "$RUNNER_TEMP/test.log" > ~/tsukiichi-shots/xcodebuild_tail.txt
+          ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i tsukiichi > ~/tsukiichi-shots/crash_reports.txt || echo "(クラッシュの記録なし)" > ~/tsukiichi-shots/crash_reports.txt
+          for f in ~/Library/Logs/DiagnosticReports/*sukiichi*; do [ -f "$f" ] && head -120 "$f" > ~/tsukiichi-shots/$(basename "$f").txt || true; done
+      - name: Put the screenshots on the ci-shots branch
+        if: always()
+        run: |
+          cd ~/tsukiichi-shots
+          ls -la | head -80
+          git init -q -b ci-shots
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "UI check ${GITHUB_RUN_ID} (${GITHUB_SHA::7})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ci-shots
+      - name: Result
+        run: |
+          cat ~/tsukiichi-shots/log.txt || true
+          [ "$TEST_OK" = "1" ] || { echo "::error::通し確認で問題が出た(log.txt を見る)"; exit 1; }

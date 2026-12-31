@@ -110,7 +110,7 @@ struct CoverTile: View {
         let due = album.dueSlot(today: today)
         let next = album.nextSlot(today: today)
         let missed = album.pastSlots(today: today).filter { !$0.isToday && album.shots[$0.k] == nil }.count
-        let status = due.map { "今日は\(album.slotLabel($0.k))の日" }
+        let status = due.map { album.dueText($0.k) }
             ?? "あと\(Cal.days(from: today, to: next.date))日で\(album.slotLabel(next.k))"
 
         VStack(spacing: 16) {

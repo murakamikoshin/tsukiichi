@@ -144,6 +144,14 @@ extension Album {
         return "\(r)ヶ月"
     }
 
+    /// 「今日は生後3ヶ月の日」。はじまりの日・週・日数の枠は、そのままだと「の日」が重なるので言い方を変える
+    func dueText(_ k: Int) -> String {
+        if k == 0 { return "今日は\(kind.startLabel)" }
+        if iv == .w1 { return "今日は\(slotLabel(k))" }
+        if iv.days != nil { return "今日は\(slotLabel(k))目" }
+        return "今日は\(slotLabel(k))の日"
+    }
+
     /// 今日までに来た枠(古い順)
     func pastSlots(today: Date = Cal.today()) -> [Slot] {
         var out: [Slot] = []

@@ -96,7 +96,7 @@ struct AlbumView: View {
                 .font(.subheadline)
                 .opacity(0.82)
             if let due {
-                Text("今日は\(al.slotLabel(due.k))の日")
+                Text(al.dueText(due.k))
                     .font(.headline)
                     .padding(.top, 20)
                     .padding(.bottom, 8)

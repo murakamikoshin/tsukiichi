@@ -42,8 +42,34 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  # シミュレーターでひととおり動かすテスト(.github/workflows/ui-check.yml)。TestFlight へ送るビルドには入らない
+  TsukiichiUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+        excludes:
+          - "*.storekit"
+      - path: UITests/Tsukiichi.storekit
+        buildPhase: resources
+    dependencies:
+      - target: Tsukiichi
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.koshin.tsukiichi.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        DEVELOPMENT_TEAM: 49Q2CLPBWK
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1"
 schemes:
   Tsukiichi:
     build:
       targets:
         Tsukiichi: all
+        TsukiichiUITests: [test]
+    run:
+      # シミュレーターで動かすときだけ使う、課金のテスト用の設定(本番のビルドには関係しない)
+      storeKitConfiguration: UITests/Tsukiichi.storekit
+    test:
+      targets:
+        - TsukiichiUITests
