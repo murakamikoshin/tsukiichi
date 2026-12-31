@@ -1,13 +1,6 @@
 {
   "steps": [
-    "version",
-    "info",
-    "text",
-    "age",
-    "rights",
-    "price",
-    "avail",
-    "review"
+    "iap"
   ],
   "build": 1001
 }
