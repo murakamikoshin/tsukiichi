@@ -521,7 +521,10 @@ final class WalkTests: XCTestCase {
             shot("s11_player_pet")
             if tap(app.buttons["Proを見る"], "Proを見る") {
                 see(app.staticTexts["ロゴなしの動画はProで保存できます"], "タイムラプスからのProの案内")
-                tap(app.buttons["閉じる"], "Proのシートを閉じる")
+                sleep(1)
+                shot("p05_pro_from_player")
+                // 下のタイムラプスにも「閉じる」があるので、上にあるほうを押す
+                tapTopmost(["閉じる"], "Proのシートを閉じる")
             }
             sleep(1)
             tapTopmost(["閉じる"], "タイムラプスを閉じる")

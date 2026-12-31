@@ -18,6 +18,8 @@ final class PurchaseTests: XCTestCase {
     }
 
     func testBuyReopenRestoreRefund() async throws {
+        // 手元のストアなら数秒で終わる。本物のストアにつながってサインイン待ちになったら、早めに打ち切る
+        executionTimeAllowance = 60
         let session = try SKTestSession(configurationFileNamed: "Tsukiichi")
         session.resetToDefaultState()
         session.disableDialogs = true
