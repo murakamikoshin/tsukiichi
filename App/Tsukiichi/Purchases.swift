@@ -16,9 +16,6 @@ final class Purchases: ObservableObject {
     private var updates: Task<Void, Never>?
 
     init() {
-        // テスト(Tests/PurchaseTests.swift)の中では、テストが用意する手元のストアを使う。
-        // その前に本物のストアを読みにいかないよう、ここでは何もしない
-        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return }
         updates = Task { [weak self] in
             for await result in StoreKit.Transaction.updates {
                 if case .verified(let t) = result {

@@ -1,6 +1,7 @@
 {
   "steps": [
-    "iap"
+    "shots",
+    "build"
   ],
-  "build": 1001
+  "build": 1003
 }

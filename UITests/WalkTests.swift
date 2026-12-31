@@ -2,7 +2,8 @@ import XCTest
 
 /// シミュレーターでアプリをひととおり動かす。
 /// 見ること: 落ちないこと、写真を選んで保存できること、タイムラプスと見くらべが開くこと、Pro の購入と復元のボタンが出て、
-/// 押すと App Store の手続き(サインイン)まで進むこと。買ったあとの動きは Tests/PurchaseTests.swift で確かめる。
+/// 押すと App Store の手続き(サインイン)まで進むこと。値段は本物の App Store から読んでいる。
+/// サインインが要るので、買い終わるところまではここでは確かめられない(TestFlight で確かめる)。
 /// ついでに、ストアに出すスクショと、Pro の審査用の画像を撮る。
 /// 画像と記録(log.txt)は Mac 側の ~/tsukiichi-shots に書く(GitHub Actions の ui-check.yml がそこから拾う)。
 /// 見本の写真は ci/demo の絵(このリポジトリで描いたもの)。アプリの書類フォルダに直接置く。
@@ -316,12 +317,19 @@ final class WalkTests: XCTestCase {
             if see(app.buttons["この位置で保存"], "位置合わせの画面", timeout: 20) {
                 shot("f06_crop")
                 tap(app.buttons["この位置で保存"], "この位置で保存")
-                see(text(containing: "1枚を保存しました"), "保存の知らせ", timeout: 8)
+                // 知らせは2.6秒で消えるので、見逃しても問題にしない。写真が枠に入ったことで確かめる
+                if text(containing: "1枚を保存しました").waitForExistence(timeout: 5) {
+                    log("OK  見えた: 保存の知らせ")
+                } else {
+                    log("--  保存の知らせは見逃した(すぐ消えるため)")
+                }
             }
         }
         alive("写真を保存したあと")
         sleep(3)
         shot("f07_saved")
+        let filled = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND NOT (label CONTAINS %@)", "誕生の日", "写真なし")).firstMatch
+        see(filled, "誕生の日の枠に写真が入った", timeout: 5)
 
         // 枠を開いてメモを書く
         let cell = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "誕生の日")).firstMatch
