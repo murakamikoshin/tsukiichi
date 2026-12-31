@@ -183,10 +183,20 @@ final class WalkTests: XCTestCase {
             if cell.waitForExistence(timeout: 12) {
                 sleep(2)
                 shot(name + "_picker")
-                // 別のプロセスの画面なので、場所を指定して押す
-                cell.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-                log("OK  写真を選んだ: \(label) \(cell.label)")
-                return true
+                // 別のプロセスの画面なので、場所を指定して押す。開いた直後は押しても反応しないことがあるので、
+                // 選択の画面が閉じるまで何度か押す
+                let name0 = cell.label
+                for n in 1...4 {
+                    cell.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+                    sleep(3)
+                    if !cell.exists {
+                        log("OK  写真を選んだ: \(label) \(name0) (\(n)回目)")
+                        return true
+                    }
+                }
+                bad("写真を押しても、選択の画面が閉じない")
+                dump(name + "_picker_stuck")
+                return false
             }
         }
         bad("写真の選択で、写真を押せなかった")
