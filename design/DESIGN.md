@@ -35,6 +35,11 @@ Open Props の変数だけを使う(`--size-*` `--font-size-*` `--radius-*` `--e
 
 Web 版は Lucide(ISC)を SVG のまま。iOS 版は SF Symbols(Web のアイコンを混ぜない)。絵文字は使わない。
 
+## アプリのアイコン
+
+白い紙を丸く切り抜いて、青い紙を3枚重ね、奥に黄色い満月。1枚が1か月(2026-12-31、Koshin が選んだ)。
+Blender で描いている: `python3 design/icon/icon.py G 1024 128 出力の絶対パス.png`(`pip install bpy`。G が採用した絵、ほかの文字は選ばなかった案)。
+
 ## iOS 版
 
 - 画面の骨組みは標準のもの: 一覧は大きな題のナビゲーション、シートは Form、選ぶものは Picker。独自のナビゲーションバーは作らない
