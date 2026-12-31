@@ -1,0 +1,13 @@
+{
+  "steps": [
+    "version",
+    "info",
+    "text",
+    "age",
+    "rights",
+    "price",
+    "avail",
+    "review"
+  ],
+  "build": 1001
+}

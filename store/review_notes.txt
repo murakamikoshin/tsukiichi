@@ -1,0 +1,27 @@
+1. Purpose and target audience
+Tsukiichi Album ("monthly album") is a photo diary for parents, pet owners and couples. The user registers a start date (a birthday, the day a pet came home, an anniversary) and an interval (weekly, monthly, every 3 or 6 months, yearly, or every 100 days). On each of those days the user takes one photo in the same composition. The photos line up as an album, play as a time-lapse, and can be compared two at a time.
+
+2. How to use the main features
+- No sign-in, account or sample file is needed. Everything works offline.
+- Tap "アルバムを作る" (Create album), type a name, choose the start date and the interval, then tap "作成" (Create).
+- If today is one of the days, the album shows "撮る" (Camera) and "写真から選ぶ" (Choose from Photos). For past days, tap any square in the grid to add a photo for that day.
+- From the second photo on, the camera and the positioning screen show the previous photo faintly on top, so the user can match the composition.
+- With two or more photos, "タイムラプス" (time-lapse) and "見くらべ" (compare) become available. The time-lapse can be exported as a video through the share sheet.
+- A quick way to test: create an album with a start date a few months in the past, then add photos from the library to two or more squares.
+
+3. In-app purchase
+- One non-consumable: "つきいちアルバム Pro" (com.koshin.tsukiichi.pro).
+- Free: one album, and exported videos carry the app name in the lower left. Pro: any number of albums, and no app name on exported videos.
+- Where to find it: gear icon (Settings) > "Pro(買い切り)". It also appears when tapping "+" with one album already created, and from "Proを見る" on the time-lapse screen.
+- "以前の購入を復元する" (Restore purchases) is on the same screen.
+
+4. Permissions
+- Camera: to take the photo. If it is denied, photos can still be chosen from the library through the system picker.
+- Photos (add only): asked by the system only when the user saves an exported video from the share sheet.
+- Notifications: asked after the first album is created. The app schedules a local notification for each anniversary day. There is no push server.
+
+5. External services
+Apple StoreKit only. The app has no backend server, no analytics, no ads, no third-party SDKs and no AI services. Photos and notes stay on the device.
+
+6. Regional differences / regulated content
+The app works the same in all regions. It is not in a regulated industry. The UI is in Japanese only. The date font is DSEG7 Classic (SIL Open Font License 1.1). The sample pictures in the App Store screenshots are illustrations drawn by the developer.
