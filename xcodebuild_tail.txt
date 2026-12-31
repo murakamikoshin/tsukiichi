@@ -1,0 +1,150 @@
+    t =   188.58s Find the "以前の購入を復元する" Button
+    t =   188.69s Find the "以前の購入を復元する" Button
+    t =   188.81s Tap "以前の購入を復元する" Button
+    t =   188.81s     Wait for com.koshin.tsukiichi to idle
+    t =   188.81s     Find the "以前の購入を復元する" Button
+    t =   188.90s     Check for interrupting elements affecting "以前の購入を復元する" Button
+    t =   189.01s     Synthesize event
+    t =   189.49s     Wait for com.koshin.tsukiichi to idle
+WALK OK  押した: 以前の購入を復元する
+    t =   189.62s Waiting 25.0s for Alert (First Match) to exist
+    t =   190.70s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =   190.71s         Checking existence of `Alert (First Match)`
+    t =   190.72s             Requesting snapshot of accessibility hierarchy for app with pid 2314
+    t =   190.92s Find the Alert (First Match)
+    t =   190.92s     Requesting snapshot of accessibility hierarchy for app with pid 2314
+WALK OK  App Store の手続きが出た(復元): Sign in to Apple Account
+    t =   191.32s Checking existence of `"Cancel" Button`
+    t =   191.32s     Requesting snapshot of accessibility hierarchy for app with pid 2314
+    t =   191.42s     Find: Descendants matching type Button
+    t =   191.42s     Find: Elements matching predicate '"Cancel" IN identifiers'
+    t =   191.43s Tap "Cancel" Button
+    t =   191.43s     Wait for com.apple.springboard to idle
+    t =   191.44s     Find the "Cancel" Button
+    t =   191.44s         Requesting snapshot of accessibility hierarchy for app with pid 2314
+    t =   191.54s         Find: Descendants matching type Button
+    t =   191.54s         Find: Elements matching predicate '"Cancel" IN identifiers'
+    t =   191.55s     Check for interrupting elements affecting "Cancel" Button
+    t =   191.57s         Requesting snapshot of accessibility hierarchy for app with pid 2314
+    t =   191.64s         Find: Descendants matching predicate identifier == "NotificationShortLookView" OR elementType == 7
+    t =   191.66s Failed to construct element query matching interruption. Interrupting element Alert, foreground application Application 'com.apple.springboard', element application: (null). If your test failed after this unhandled interruption, please file a bug and attach your .xcresult bundle.
+    t =   191.67s     Synthesize event
+    t =   192.05s     Wait for com.apple.springboard to idle
+WALK OK  サインインをやめた(復元)
+WALK OK  動いている: 復元をやめたあと
+    t =   194.75s Waiting 10.0s for "閉じる" Button to exist
+    t =   195.83s     Checking `Expect predicate `existsNoRetry == 1` for object "閉じる" Button`
+    t =   196.13s         Checking existence of `"閉じる" Button`
+    t =   197.34s Find the "閉じる" Button
+    t =   197.56s Find the "閉じる" Button
+    t =   197.79s Tap "閉じる" Button
+    t =   197.79s     Wait for com.koshin.tsukiichi to idle
+    t =   197.81s     Find the "閉じる" Button
+    t =   198.02s     Check for interrupting elements affecting "閉じる" Button
+    t =   198.12s     Synthesize event
+    t =   198.69s     Wait for com.koshin.tsukiichi to idle
+WALK OK  押した: Proのシートを閉じる
+    t =   200.27s Waiting 10.0s for Button (First Match) to exist
+    t =   201.30s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   201.30s         Checking existence of `Button (First Match)`
+    t =   201.45s Find the Button (First Match)
+    t =   201.63s Find the "むぎ、毎月、7枚、あと18日で7ヶ月" Button
+    t =   201.79s Tap "むぎ、毎月、7枚、あと18日で7ヶ月" Button
+    t =   201.79s     Wait for com.koshin.tsukiichi to idle
+    t =   201.80s     Find the "むぎ、毎月、7枚、あと18日で7ヶ月" Button
+    t =   202.13s     Check for interrupting elements affecting "むぎ、毎月、7枚、あと18日で7ヶ月" Button
+    t =   202.21s     Synthesize event
+    t =   202.57s     Wait for com.koshin.tsukiichi to idle
+WALK OK  押した: 「むぎ」を開く
+    t =   203.04s Waiting 10.0s for "タイムラプス" Button to exist
+    t =   204.10s     Checking `Expect predicate `existsNoRetry == 1` for object "タイムラプス" Button`
+    t =   204.11s         Checking existence of `"タイムラプス" Button`
+    t =   204.46s Find the "タイムラプス" Button
+    t =   204.78s Find the "タイムラプス" Button
+    t =   204.93s Tap "タイムラプス" Button
+    t =   204.93s     Wait for com.koshin.tsukiichi to idle
+    t =   204.94s     Find the "タイムラプス" Button
+    t =   205.05s     Check for interrupting elements affecting "タイムラプス" Button
+    t =   205.14s     Synthesize event
+    t =   205.51s     Wait for com.koshin.tsukiichi to idle
+WALK OK  押した: タイムラプス(むぎ)
+    t =   208.87s Waiting 10.0s for "Proを見る" Button to exist
+    t =   209.90s     Checking `Expect predicate `existsNoRetry == 1` for object "Proを見る" Button`
+    t =   209.91s         Checking existence of `"Proを見る" Button`
+    t =   210.07s Find the "Proを見る" Button
+    t =   210.22s Find the "Proを見る" Button
+    t =   210.33s Tap "Proを見る" Button
+    t =   210.33s     Wait for com.koshin.tsukiichi to idle
+    t =   210.33s     Find the "Proを見る" Button
+    t =   210.44s     Check for interrupting elements affecting "Proを見る" Button
+    t =   210.57s     Synthesize event
+    t =   210.96s     Wait for com.koshin.tsukiichi to idle
+WALK OK  押した: Proを見る
+    t =   211.24s Waiting 10.0s for "ロゴなしの動画はProで保存できます" StaticText to exist
+    t =   212.31s     Checking `Expect predicate `existsNoRetry == 1` for object "ロゴなしの動画はProで保存できます" StaticText`
+    t =   212.31s         Checking existence of `"ロゴなしの動画はProで保存できます" StaticText`
+WALK OK  見えた: タイムラプスからのProの案内
+    t =   214.25s Get number of matches for: Elements matching predicate 'label == "閉じる" OR identifier == "閉じる"'
+    t =   214.45s Find the Button (Element at index 1)
+    t =   214.74s Tap "閉じる" Button
+    t =   214.74s     Wait for com.koshin.tsukiichi to idle
+    t =   214.76s     Find the "閉じる" Button
+    t =   215.02s     Check for interrupting elements affecting "閉じる" Button
+    t =   215.19s     Synthesize event
+    t =   215.56s     Wait for com.koshin.tsukiichi to idle
+WALK OK  押した: Proのシートを閉じる (閉じる)
+    t =   217.22s Get number of matches for: Elements matching predicate 'label == "閉じる" OR identifier == "閉じる"'
+    t =   217.36s Find the Button (Element at index 0)
+    t =   217.54s Tap "xmark" Button
+    t =   217.54s     Wait for com.koshin.tsukiichi to idle
+    t =   217.56s     Find the "xmark" Button
+    t =   217.69s     Check for interrupting elements affecting "xmark" Button
+    t =   217.82s     Synthesize event
+    t =   218.18s     Wait for com.koshin.tsukiichi to idle
+WALK OK  押した: タイムラプスを閉じる (閉じる)
+    t =   219.87s Waiting 10.0s for Button (First Match) to exist
+    t =   220.92s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   220.92s         Checking existence of `Button (First Match)`
+    t =   220.99s Find the Button (First Match)
+    t =   221.11s Find the "BackButton" Button
+    t =   221.22s Tap "BackButton" Button
+    t =   221.22s     Wait for com.koshin.tsukiichi to idle
+    t =   221.22s     Find the "BackButton" Button
+    t =   221.28s     Check for interrupting elements affecting "BackButton" Button
+    t =   221.42s     Synthesize event
+    t =   221.83s     Wait for com.koshin.tsukiichi to idle
+WALK OK  押した: 一覧に戻る
+    t =   222.88s Waiting 10.0s for Button (First Match) to exist
+    t =   223.90s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   223.90s         Checking existence of `Button (First Match)`
+    t =   224.04s Find the Button (First Match)
+    t =   224.18s Find the "ふたり、毎年、4枚、あと20日で4周年" Button
+    t =   224.48s Tap "ふたり、毎年、4枚、あと20日で4周年" Button
+    t =   224.48s     Wait for com.koshin.tsukiichi to idle
+    t =   224.49s     Find the "ふたり、毎年、4枚、あと20日で4周年" Button
+    t =   224.64s     Check for interrupting elements affecting "ふたり、毎年、4枚、あと20日で4周年" Button
+    t =   224.71s     Synthesize event
+    t =   225.07s     Wait for com.koshin.tsukiichi to idle
+WALK OK  押した: 「ふたり」を開く
+WALK OK  動いている: 最後
+    t =   226.81s Tear Down
+Test Case '-[TsukiichiUITests.WalkTests test2_SeededAndPro]' passed (227.783 seconds).
+Test Suite 'WalkTests' failed at 2026-12-31 13:03:19.904.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 526.258 (526.265) seconds
+Test Suite 'TsukiichiUITests.xctest' failed at 2026-12-31 13:03:19.907.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 526.258 (526.268) seconds
+Test Suite 'All tests' failed at 2026-12-31 13:03:19.907.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 526.258 (526.271) seconds
+2026-12-31 13:04:03.508 xcodebuild[4218:18005] [MT] IDETestOperationsObserverDebug: 655.353 elapsed -- Testing started completed.
+2026-12-31 13:04:03.508 xcodebuild[4218:18005] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 13:04:03.508 xcodebuild[4218:18005] [MT] IDETestOperationsObserverDebug: 655.354 sec, +655.353 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/_temp/walk.xcresult
+
+Failing tests:
+	WalkTests.test1_FreshInstall()
+
+** TEST FAILED **
+
+Testing started
